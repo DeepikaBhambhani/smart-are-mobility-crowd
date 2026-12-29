@@ -13,11 +13,27 @@ const ESTIMATES = {
   staff_shift_cost_sek: ['Cost of a lunch shift, SEK', 'Kostnad för ett lunchpass, kr'],
 };
 
-export default function Lunch({ t, fmt, lang, inputs, change, scenario, config }) {
-  const { totals, venues } = scenario;
+export function Guesses({ t, inputs, change, config }) {
   const setEstimate = (name, input) => {
     if (input.value !== '' && input.validity.valid) change('estimates', { ...inputs.estimates, [name]: input.value });
   };
+  return (
+    <details className="panel">
+      <summary>{t('Change our guesses', 'Ändra våra gissningar')}</summary>
+      <p className="muted">{t('We guessed these numbers. Put in your own to see how the plan changes.', 'De här siffrorna har vi gissat. Skriv in egna och se hur planen ändras.')}</p>
+      <div className="scenario-grid">
+        {config.assumptions.map(a => (
+          <label className="field" key={`${a.name}${a.name in inputs.estimates}`}>{t(...ESTIMATES[a.name])}
+            <input type="number" min={a.min} max={a.max} step={a.step} defaultValue={inputs.estimates[a.name] ?? a.value} onChange={e => setEstimate(a.name, e.target)} />
+          </label>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+export default function Lunch({ t, fmt, lang, scenario }) {
+  const { totals, venues } = scenario;
   return (
     <>
       <div className="section-heading">
@@ -26,7 +42,7 @@ export default function Lunch({ t, fmt, lang, inputs, change, scenario, config }
       </div>
       <Stats items={[
         [fmt(totals.predicted_covers), t(`Lunch guests, normally ${fmt(totals.normal_covers)}`, `Lunchgäster, normalt ${fmt(totals.normal_covers)}`)],
-        [fmt(totals.unserved_covers), t('Guests without a table', 'Gäster utan bord')],
+        [fmt(totals.elsewhere_covers), t('Guests who need another place for lunch', 'Gäster som behöver äta någon annanstans')],
         [`${fmt(totals.value_sek)} kr`, t('Saved or earned by following the plan', 'Sparat eller tjänat om planen följs')],
       ]} />
       <div className="cards venues">
@@ -45,17 +61,6 @@ export default function Lunch({ t, fmt, lang, inputs, change, scenario, config }
           );
         })}
       </div>
-      <details className="panel">
-        <summary>{t('Change our guesses', 'Ändra våra gissningar')}</summary>
-        <p className="muted">{t('We guessed these numbers. Put in your own to see how the plan changes.', 'De här siffrorna har vi gissat. Skriv in egna och se hur planen ändras.')}</p>
-        <div className="scenario-grid">
-          {config.assumptions.map(a => (
-            <label className="field" key={`${a.name}${a.name in inputs.estimates}`}>{t(...ESTIMATES[a.name])}
-              <input type="number" min={a.min} max={a.max} step={a.step} defaultValue={inputs.estimates[a.name] ?? a.value} onChange={e => setEstimate(a.name, e.target)} />
-            </label>
-          ))}
-        </div>
-      </details>
     </>
   );
 }

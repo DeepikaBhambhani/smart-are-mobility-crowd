@@ -6,7 +6,7 @@ import Auth from './components/Auth.jsx';
 import HourlyFlow from './components/HourlyFlow.jsx';
 import Journeys from './components/Journeys.jsx';
 import Lifts from './components/Lifts.jsx';
-import Lunch from './components/Lunch.jsx';
+import Lunch, { Guesses } from './components/Lunch.jsx';
 import Settings from './components/Settings.jsx';
 
 const START = { gust: 0, closed: [], weather: 'normal', event: 0, extra: 0, priority: 'time', estimates: {} };
@@ -17,8 +17,8 @@ export default function App() {
   const [signingIn, setSigningIn] = useState(false);
   const [notice, setNotice] = useState('');
   const [role, setRole] = useState('visitor');
-  const [page, setPage] = useState('mobility');
-  const [zoneId, setZoneId] = useState('station');
+  const [page, setPage] = useState('crowd');
+  const [zoneId, setZoneId] = useState('village');
   const [config, setConfig] = useState(null);
   const [inputs, setInputs] = useState(START);
   const [scenario, setScenario] = useState(null);
@@ -85,12 +85,13 @@ export default function App() {
   }
 
   const mobility = page === 'mobility';
+  const staffing = !mobility && role === 'business';
   const zone = scenario?.mobility.zones.find(z => z.zone === zoneId);
   const zoneName = config?.zones.find(z => z.id === zoneId)[lang];
   const date = scenario && new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${scenario.date}T12:00`));
   const pages = {
-    mobility: ['↔', t('Getting around', 'Ta sig runt'), t('See if there are enough shuttle seats, hour by hour.', 'Se om platserna på bussarna räcker, timme för timme.')],
     crowd: ['◉', t('High-season planning', 'Planera högsäsongen'), t('See how busy it will be before you staff, shop or travel.', 'Se hur mycket folk det blir innan du bemannar, handlar eller reser.')],
+    mobility: ['↔', t('Getting around', 'Ta sig runt'), t('See if there are enough shuttle seats, hour by hour.', 'Se om platserna på bussarna räcker, timme för timme.')],
   };
   const shared = { t, fmt, lang, page, inputs, change, scenario, zone };
 
@@ -121,16 +122,18 @@ export default function App() {
             {scenario && <p className="eyebrow">{`${zoneName} · ${date}`}</p>}
             <h1>{pages[page][1]}</h1>
             <p className="intro">{pages[page][2]}</p>
+            <p className="muted source">{t('The lifts are real, from SkiStar. Visitor, restaurant and travel numbers are made up for this demo.', 'Liftarna är verkliga och kommer från SkiStar. Siffrorna för besökare, restauranger och resor är påhittade för demon.')}</p>
           </div>
           {notice && <div className="notice" role="status">{notice}</div>}
           {failed && <div className="notice" role="alert">{t('Cannot reach the server. The numbers may be out of date.', 'Servern svarar inte. Siffrorna kan vara gamla.')}</div>}
-          <div className="notice">{t('The lifts are real, from SkiStar. Visitor and restaurant numbers are made up for this demo.', 'Liftarna är verkliga och kommer från SkiStar. Siffrorna för besökare och restauranger är påhittade för demon.')}</div>
           {scenario && (
             <>
-              <Answer {...shared} role={role} setRole={setRole} />
+              <Answer {...shared} role={role} setRole={setRole} onTravel={() => setPage('mobility')} />
               <Settings {...shared} config={config} zoneId={zoneId} setZoneId={setZoneId} reset={reset} live={live} loadLive={loadLive} />
-              <HourlyFlow {...shared} />
-              {mobility ? <Journeys {...shared} /> : <Lunch {...shared} config={config} />}
+              {staffing && <Lunch {...shared} />}
+              <HourlyFlow {...shared} showStats={mobility} />
+              {mobility && <Journeys {...shared} />}
+              {staffing && <Guesses {...shared} config={config} />}
               <Lifts {...shared} config={config} />
               <Assistant key={page + lang} {...shared} zoneName={zoneName} signedIn={!!user} onExpired={() => setUser(null)} />
             </>

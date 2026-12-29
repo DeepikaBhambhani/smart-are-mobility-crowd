@@ -27,26 +27,31 @@ export default function Settings({ t, lang, page, inputs, change, config, zoneId
         <h2>{t('Choose a day', 'Välj en dag')}</h2>
         <button className="lang" onClick={reset}>{t('Reset', 'Återställ')}</button>
       </div>
-      <div className="scenario-grid">
+      <div className="quick-grid">
         <Select label={t('Area', 'Område')} value={zoneId} onChange={setZoneId} options={config.zones.map(z => [z.id, z[lang]])} />
         <label className="field">{t('Date', 'Datum')}
           <input type="date" value={inputs.date} min={config.season.start} max={config.season.end} required
             onChange={e => { if (e.target.validity.valid) change('date', e.target.value); }} />
         </label>
-        <Select label={t('Weather', 'Väder')} value={inputs.weather} onChange={v => change('weather', v)} options={[
-          ['normal', t('Normal', 'Normalt')], ['snow', t('Snow', 'Snö')], ['mild', t('Mild', 'Milt')],
-        ]} />
-        <Range label={t('Wind gusts at the summit', 'Byvind på toppen')} unit=" m/s" max={35} value={inputs.gust} onChange={v => change('gust', v)} />
-        <Range label={t('Extra visitors from an event', 'Fler besökare vid evenemang')} unit={t('%', ' %')} max={100} step={10} value={inputs.event} onChange={v => change('event', v)} />
-        {page === 'mobility' && <Range label={t('Extra shuttles per hour', 'Extra bussar per timme')} max={10} value={inputs.extra} onChange={v => change('extra', v)} />}
       </div>
       <div className="run-row">
-        <button className="primary" onClick={loadLive} disabled={live?.status === 'loading'}>{t("Use today's lifts from SkiStar", 'Använd dagens liftar från SkiStar')}</button>
         {[[0, t('Calm', 'Lugnt')], [20, t('Strong wind', 'Hård vind')], [30, t('Storm', 'Storm')]].map(([gust, label]) => (
           <button key={gust} className="lang" aria-pressed={inputs.gust === gust} onClick={() => change('gust', gust)}>{label}</button>
         ))}
+        <button className="primary" onClick={loadLive} disabled={live?.status === 'loading'}>{t("Use today's lifts from SkiStar", 'Använd dagens liftar från SkiStar')}</button>
         {live && <span className="muted" role="status">{liveText(live, t)}</span>}
       </div>
+      <details className="more">
+        <summary>{t('More options', 'Fler val')}</summary>
+        <div className="scenario-grid">
+          <Select label={t('Weather', 'Väder')} value={inputs.weather} onChange={v => change('weather', v)} options={[
+            ['normal', t('Normal', 'Normalt')], ['snow', t('Snow', 'Snö')], ['mild', t('Mild', 'Milt')],
+          ]} />
+          <Range label={t('Wind gusts at the summit', 'Byvind på toppen')} unit=" m/s" max={35} value={inputs.gust} onChange={v => change('gust', v)} />
+          <Range label={t('Extra visitors from an event', 'Fler besökare vid evenemang')} unit={t('%', ' %')} max={100} step={10} value={inputs.event} onChange={v => change('event', v)} />
+          {page === 'mobility' && <Range label={t('Extra shuttles per hour', 'Extra bussar per timme')} max={10} value={inputs.extra} onChange={v => change('extra', v)} />}
+        </div>
+      </details>
     </section>
   );
 }

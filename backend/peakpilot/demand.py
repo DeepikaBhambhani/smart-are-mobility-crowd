@@ -148,6 +148,7 @@ def _forecast(
         "normal_covers": normal,
         "predicted_covers": predicted,
         "unserved_covers": unserved,
+        "expected_covers": round(base * visitors) if normal else 0,
         "change_pct": round(change * 100, 1),
         "lifts_running": len(running),
         "lifts_expected": len(expected),
@@ -172,16 +173,21 @@ def predict(
     a = assumptions or DemandAssumptions()
     profile = day_profile(day, a)
     rows = [_forecast(v, lifts, profile["factor"], a, visitors) for v in venues]
+    predicted = sum(r["predicted_covers"] for r in rows)
+    unserved = sum(r["unserved_covers"] for r in rows)
+    # Everyone who would normally eat here is either served or counted as needing another place.
+    elsewhere = max(unserved, sum(r["expected_covers"] for r in rows) - predicted)
     deltas = [r["predicted_covers"] - r["normal_covers"] for r in rows]
     return {
         "day": profile,
         "venues": rows,
         "totals": {
             "normal_covers": sum(r["normal_covers"] for r in rows),
-            "predicted_covers": sum(r["predicted_covers"] for r in rows),
+            "predicted_covers": predicted,
             "covers_lost": -sum(d for d in deltas if d < 0),
             "covers_gained": sum(d for d in deltas if d > 0),
-            "unserved_covers": sum(r["unserved_covers"] for r in rows),
+            "unserved_covers": unserved,
+            "elsewhere_covers": elsewhere,
             "value_sek": sum(r["value_sek"] for r in rows),
         },
     }

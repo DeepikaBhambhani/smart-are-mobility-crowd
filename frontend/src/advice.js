@@ -30,7 +30,7 @@ export function busyWindows(forecast) {
   return windows;
 }
 
-// When most lifts by the village stand still, the hours matter less than where to go.
+// When the big lifts by the village stand still, the hours matter less than where to go.
 export function liftAdvice(scenario, role, lang = 'en') {
   const sv = lang === 'sv';
   const best = scenario.areas
@@ -40,7 +40,7 @@ export function liftAdvice(scenario, role, lang = 'en') {
     ? `${best.name} har ${best.lifts_open} av ${best.lifts_expected} liftar igång`
     : `${best.name} has ${best.lifts_open} of ${best.lifts_expected} lifts running`);
   return {
-    headline: sv ? 'De flesta liftarna vid Åre by står still' : 'Most lifts by Åre village are stopped',
+    headline: sv ? 'De stora liftarna vid Åre by står still' : 'The big lifts by Åre village are stopped',
     action: {
       visitor: elsewhere ? (sv ? `Åk någon annanstans: ${elsewhere}` : `Ski somewhere else: ${elsewhere}`) : (sv ? 'Vänta med skidåkningen' : 'Wait with the skiing'),
       resident: sv ? 'Räkna med mer folk i byn' : 'Expect more people in the village',

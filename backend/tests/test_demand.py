@@ -34,6 +34,14 @@ class ScenarioTest(unittest.TestCase):
         mild = venues(app.build_scenario(WEEKDAY, 5, weather="mild"))["bjornen"]
         self.assertEqual((mild["predicted_covers"], mild["action"]), (126, "reduce"))
 
+    def test_every_guest_is_counted_in_a_storm(self):
+        for day in (WEEKDAY, date(2026, 12, 30)):
+            scenario = app.build_scenario(day, gust_ms=30)
+            totals = scenario["totals"]
+            expected = sum(v["expected_covers"] for v in scenario["venues"])
+            self.assertEqual(totals["predicted_covers"] + totals["elsewhere_covers"], expected)
+            self.assertGreater(totals["elsewhere_covers"], totals["unserved_covers"])
+
     def test_out_of_season_lifts_are_not_a_disruption(self):
         scenario = app.build_scenario(date(2027, 1, 12), gust_ms=5)  # before the high zone opens
         summit = venues(scenario)["summit"]

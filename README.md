@@ -10,8 +10,8 @@ Made by Deepika Bhambhani, Vijay and Kshyatisekhar Panda at the Smart Åre Hacka
 
 | Page | What it shows |
 |---|---|
+| High-season planning | Pick visitor, resident or business and get the busiest hours and what to do. Businesses also see lunch guests, food and staff for five example restaurants |
 | Getting around | Seats needed and seats available each hour, how many extra shuttles would help, and ways to travel |
-| High-season planning | Visitors each hour compared with the limit for the area, then lunch guests, food and staff for five example restaurants |
 
 Pick a date, a wind speed or a lift to stop, and every page updates. The button "Use today's lifts from SkiStar" loads the current lift status. The app is in English and Swedish.
 
