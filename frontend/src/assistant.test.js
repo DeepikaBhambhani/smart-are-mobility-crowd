@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { reply } from './assistant.js';
+import { domainOf, reply } from './assistant.js';
 import { venueText } from './venues.js';
 
 const closed = {
@@ -30,8 +30,17 @@ const steady = {
   plan_staff: 4,
   unserved_covers: 0,
 };
+const village = {
+  zone: 'village',
+  hours: [
+    { hour: '08:00', index: 66 },
+    { hour: '10:00', index: 130 },
+  ],
+};
 const context = {
   scenario: {
+    date: '2026-12-30',
+    mobility: { capacity_running: 1, zones: [village] },
     venues: [closed, steady],
     all: { lifts_open: 40, lifts_expected: 41 },
     areas: [
@@ -43,20 +52,12 @@ const context = {
       },
     ],
   },
-  zone: {
-    max_gap: 54,
-    extra_needed: 2,
-    hours: [
-      ['08:00', 66],
-      ['10:00', 130],
-    ].map(([hour, index]) => ({ hour, index })),
-  },
+  zone: village,
   zoneName: 'Åre station area',
-  page: 'crowd',
 };
 
 test('answers from the numbers on the page', () => {
-  assert.match(reply('Are there enough seats?', context), /54 seats short.*2 more departures/);
+  assert.match(reply('Where can I park?', context), /may be full from 10:00.*bus 702.*21:18/);
   assert.equal(
     reply('Which lifts are stopped?', { ...context, real: true }),
     '40 of 41 lifts are running. Stopped: Gondolen.',
@@ -69,8 +70,10 @@ test('answers from the numbers on the page', () => {
   );
 });
 
-test('an unclear question gets the answer for the open page', () => {
-  assert.match(reply('Hello', { ...context, page: 'mobility' }), /54 seats short/);
+test('an unclear question gets the busiest hours', () => {
+  assert.match(reply('Hello', context), /^Åre station area: Very busy at 10:00/);
+  assert.equal(domainOf('Hello'), 'crowd');
+  assert.equal(domainOf('Var kan jag parkera?'), 'mobility');
 });
 
 test('restaurant plans mention guests who do not fit', () => {

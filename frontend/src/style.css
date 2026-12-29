@@ -26,6 +26,7 @@
   box-sizing: border-box;
 }
 html {
+  scroll-behavior: smooth;
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
 }
@@ -157,21 +158,17 @@ nav {
   gap: 6px;
   margin-left: auto;
 }
-nav button {
+nav a {
   border: 0;
   border-bottom: 3px solid transparent;
-  background: none;
   color: #fff;
   padding: 8px 10px;
+  text-decoration: none;
   font-size: 17px;
   white-space: nowrap;
 }
-nav button:hover {
+nav a:hover {
   border-color: #ffffff80;
-}
-nav button.active {
-  border-color: var(--gold);
-  font-weight: 700;
 }
 .top-right {
   display: flex;
@@ -417,8 +414,16 @@ nav button.active {
 .answer .muted {
   margin: 0;
 }
-.travel {
-  margin-top: 16px;
+.parking-action {
+  font-weight: 700;
+  color: var(--petrol);
+}
+.facts {
+  margin-bottom: 8px;
+}
+.facts h3 {
+  font-size: 16px;
+  color: var(--petrol);
 }
 
 /* Buttons and forms */
@@ -625,6 +630,10 @@ th {
 .week-days .risk {
   white-space: normal;
 }
+.why {
+  display: grid;
+  gap: 6px;
+}
 .warn {
   color: #75450f;
   font-weight: 700;
@@ -829,7 +838,7 @@ footer p {
   .top-right .lang {
     padding: 6px 12px;
   }
-  nav button {
+  nav a {
     font-size: 16px;
   }
   .panel {

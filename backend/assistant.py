@@ -5,8 +5,8 @@ from typing import Literal
 Domain = Literal["mobility", "crowd", "lunch"]
 TIPS = {
     "mobility": (
-        "Add shuttle departures until nobody is left without a seat.",
-        "Lägg till bussavgångar tills alla får plats.",
+        "Park for free in Duved or Tegefjäll and take the ski bus.",
+        "Parkera gratis i Duved eller Tegefjäll och ta skidbussen.",
     ),
     "crowd": ("Pick an hour that is calmer than usual.", "Välj en timme med mindre folk än vanligt."),
     "lunch": (

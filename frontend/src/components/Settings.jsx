@@ -74,7 +74,7 @@ function sourceText({ live, real, isToday, whatIf, forecast, forecastDay, t }) {
 }
 
 export default function Settings(props) {
-  const { t, lang, page, inputs, change, config, zoneId, setZoneId, reset, whatIf, setWhatIf } = props;
+  const { t, lang, inputs, change, config, zoneId, setZoneId, reset, whatIf, setWhatIf } = props;
   return (
     <section className="panel">
       <div className="panel-head">
@@ -144,14 +144,6 @@ export default function Settings(props) {
             value={inputs.event}
             onChange={v => change('event', v)}
           />
-          {page === 'mobility' && (
-            <Range
-              label={t('Extra shuttles per hour', 'Extra bussar per timme')}
-              max={10}
-              value={inputs.extra}
-              onChange={v => change('extra', v)}
-            />
-          )}
         </div>
       </details>
     </section>

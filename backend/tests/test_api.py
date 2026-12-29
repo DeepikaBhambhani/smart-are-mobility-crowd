@@ -55,6 +55,7 @@ def test_week_shows_wind_and_never_guesses_a_missing_forecast(monkeypatch):
     days = client.get("/api/week").json()["days"]
     assert [d["date"] for d in days] == [(today + scenario.timedelta(days=i)).isoformat() for i in range(7)]
     calm, storm = days[0], days[1]
+    assert calm["special"] is None and days[6]["special"] is None
     assert calm["summit_gust_ms"] is None and calm["stopped"] == []
     assert "Gondolen" in storm["stopped"] and storm["zones"]["village"] > calm["zones"]["village"]
 

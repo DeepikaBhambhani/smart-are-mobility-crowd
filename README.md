@@ -10,7 +10,7 @@ Built at the [Smart Åre Hackathon](https://2hero.dev/hackathons/smart-are-hacka
 
 **High-season planning.** Choose visitor, resident or business, and a day. You get the busiest hours and what to do about them. Businesses also get a lunch plan for five example restaurants. "What if" shows the same day with strong wind or a storm.
 
-**Getting around.** Compares the shuttle seats needed with the seats available, hour by hour, and lists ways to travel.
+**Parking and roads.** When parking in Åre village may be full, where it is free, which ski bus to take and when the last one goes back. It also points out the days when many people arrive or go home.
 
 The app is in English and Swedish, and nobody has to sign in.
 
@@ -21,8 +21,10 @@ The app is in English and Swedish, and nobody has to sign in.
 | Lifts, opening hours, season dates, lift status today | SkiStar's public pages |
 | Wind and temperature, about ten days ahead | [SMHI's open data](https://www.smhi.se/data) |
 | Which lifts may stop on later days | Our estimate from SMHI's wind |
-| How busy it gets | Our estimate. 100% is the busiest hour of a normal weekend day |
-| Restaurants, shuttle seats, travel times and prices | Made up for the demo |
+| School holidays | Swedish and Norwegian school calendars for winter 2026/27 |
+| Parking rules and ski bus times | [SkiStar](https://skistar.com/en/ski-destinations/are/winter-in-are/services/ski-bus/). Bus times cover 18 December to 13 March |
+| How busy it gets, and when parking is full | Our estimate. 100% is the busiest hour of a normal weekend day |
+| Restaurants | Made up for the demo |
 
 The estimates are simple rules, not a trained model. [How it works](docs/ARCHITECTURE.md) explains them.
 
@@ -76,7 +78,7 @@ backend/
   peakpilot/       the forecast: lifts, crowds, lunch and wind
   tests/
 frontend/src/
-  App.jsx          pages
+  App.jsx          the page
   useScenario.js   loads the data
   components/
 data/              lift catalogue, demo numbers, saved lift status

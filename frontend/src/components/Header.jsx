@@ -1,17 +1,6 @@
 import Mountains from './Mountains.jsx';
 
-export default function Header({
-  t,
-  lang,
-  switchLang,
-  pages,
-  page,
-  setPage,
-  user,
-  signIn,
-  signOut,
-  eyebrow,
-}) {
+export default function Header({ t, lang, switchLang, user, signIn, signOut, eyebrow }) {
   return (
     <header className="hero">
       <Mountains />
@@ -22,17 +11,9 @@ export default function Header({
             Smart Åre<small>{t('See the peak coming', 'Se när det blir mycket folk')}</small>
           </span>
         </div>
-        <nav aria-label={t('Pages', 'Sidor')}>
-          {Object.entries(pages).map(([id, [label]]) => (
-            <button
-              key={id}
-              className={page === id ? 'active' : ''}
-              aria-current={page === id ? 'page' : undefined}
-              onClick={() => setPage(id)}
-            >
-              {label}
-            </button>
-          ))}
+        <nav aria-label={t('On this page', 'På sidan')}>
+          <a href="#parking">{t('Parking and roads', 'Parkering och vägar')}</a>
+          <a href="#lifts">{t('Lifts', 'Liftar')}</a>
         </nav>
         <div className="top-right">
           {user && (
@@ -61,12 +42,17 @@ export default function Header({
       </div>
       <div className="shell module-heading">
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-        <h1>{pages[page][0]}</h1>
-        <p className="intro">{pages[page][1]}</p>
+        <h1>{t('High-season planning', 'Planera högsäsongen')}</h1>
+        <p className="intro">
+          {t(
+            'See how busy it will be before you staff, shop or travel.',
+            'Se hur mycket folk det blir innan du bemannar, handlar eller reser.',
+          )}
+        </p>
         <p className="source">
           {t(
-            "Today's lifts come from SkiStar and the wind forecast from SMHI. How busy it gets is our estimate, not a count of people. Restaurant and travel numbers are made up for this demo.",
-            'Dagens liftar kommer från SkiStar och vindprognosen från SMHI. Hur mycket folk det blir är vår uppskattning, inte en räkning. Siffrorna för restauranger och resor är påhittade för demon.',
+            "Today's lifts come from SkiStar and the wind forecast from SMHI. How busy it gets is our estimate, not a count of people. Restaurant numbers are made up for this demo.",
+            'Dagens liftar kommer från SkiStar och vindprognosen från SMHI. Hur mycket folk det blir är vår uppskattning, inte en räkning. Siffrorna för restauranger är påhittade för demon.',
           )}
         </p>
       </div>

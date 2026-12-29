@@ -5,9 +5,9 @@ import Assistant from './components/Assistant.jsx';
 import Auth from './components/Auth.jsx';
 import Header from './components/Header.jsx';
 import HourlyFlow from './components/HourlyFlow.jsx';
-import Journeys from './components/Journeys.jsx';
 import Lifts from './components/Lifts.jsx';
 import Lunch, { Guesses } from './components/Lunch.jsx';
+import Parking from './components/Parking.jsx';
 import Settings from './components/Settings.jsx';
 import Week from './components/Week.jsx';
 import { useScenario } from './useScenario.js';
@@ -18,7 +18,6 @@ export default function App() {
   const [signingIn, setSigningIn] = useState(false);
   const [notice, setNotice] = useState('');
   const [role, setRole] = useState('visitor');
-  const [page, setPage] = useState('crowd');
   const [zoneId, setZoneId] = useState('village');
   const data = useScenario();
   const { config, scenario, week } = data;
@@ -63,8 +62,7 @@ export default function App() {
     );
   }
 
-  const mobility = page === 'mobility';
-  const staffing = !mobility && role === 'business';
+  const staffing = role === 'business';
   const zone = scenario?.mobility.zones.find(z => z.zone === zoneId);
   const zoneName = config?.zones.find(z => z.id === zoneId)[lang];
   const date =
@@ -72,23 +70,7 @@ export default function App() {
     new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(
       new Date(`${scenario.date}T12:00`),
     );
-  const pages = {
-    crowd: [
-      t('High-season planning', 'Planera högsäsongen'),
-      t(
-        'See how busy it will be before you staff, shop or travel.',
-        'Se hur mycket folk det blir innan du bemannar, handlar eller reser.',
-      ),
-    ],
-    mobility: [
-      t('Getting around', 'Ta sig runt'),
-      t(
-        'See if there are enough shuttle seats, hour by hour.',
-        'Se om platserna på bussarna räcker, timme för timme.',
-      ),
-    ],
-  };
-  const shared = { ...data, t, fmt, lang, page, zone };
+  const shared = { ...data, t, fmt, lang, role, zone };
 
   return (
     <>
@@ -96,9 +78,6 @@ export default function App() {
         t={t}
         lang={lang}
         switchLang={switchLang}
-        pages={pages}
-        page={page}
-        setPage={setPage}
         user={user}
         signIn={() => setSigningIn(true)}
         signOut={signOut}
@@ -109,15 +88,7 @@ export default function App() {
           <div className="shell">
             {scenario && (
               <div className="band-grid">
-                <Answer
-                  {...shared}
-                  role={role}
-                  setRole={setRole}
-                  onTravel={() => {
-                    setPage('mobility');
-                    window.scrollTo(0, 0);
-                  }}
-                />
+                <Answer {...shared} setRole={setRole} />
                 <Settings {...shared} zoneId={zoneId} setZoneId={setZoneId} />
               </div>
             )}
@@ -142,12 +113,12 @@ export default function App() {
         {scenario && (
           <div className="shell body">
             {staffing && <Lunch {...shared} />}
-            <HourlyFlow {...shared} showStats={mobility} />
-            {mobility && <Journeys {...shared} />}
+            <Parking {...shared} />
+            <HourlyFlow {...shared} />
             {staffing && <Guesses {...shared} />}
             <Lifts {...shared} />
             <Assistant
-              key={page + lang}
+              key={lang}
               {...shared}
               zoneName={zoneName}
               signedIn={!!user}

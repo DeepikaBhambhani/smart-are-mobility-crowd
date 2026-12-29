@@ -11,6 +11,7 @@ import math
 from dataclasses import dataclass, field
 from datetime import date
 
+from . import days
 from .lifts.models import ASSUMED_CAPACITY_PPH, PLANNED, LiftStatus, Status
 
 # Forecast changes smaller than this are treated as "plan as normal".
@@ -78,30 +79,14 @@ VENUES = (
     Venue("duved", "Duved village café", "village", "Duved village", 80, 120, ("duved",)),
 )
 
-# School-holiday weeks of winter 2026/27 as (ISO year, ISO week). Sportlov falls in weeks 7 to 10
-# depending on region; the Christmas and Easter weeks are approximate.
-PEAK_WEEKS = {
-    (2026, 52): "Christmas week",
-    (2026, 53): "New Year week",
-    (2027, 1): "New Year week",
-    (2027, 7): "Sportlov week 7",
-    (2027, 8): "Sportlov week 8",
-    (2027, 9): "Sportlov week 9",
-    (2027, 10): "Sportlov week 10",
-    (2027, 12): "Easter week",
-    (2027, 13): "Easter holiday week",
-}
+# Which area's day (days.describe) each kind of venue follows.
+VENUE_AREA = {"slope": "slopes", "village": "village"}
 
 
-def day_profile(day: date, a: DemandAssumptions) -> dict:
-    iso = day.isocalendar()
-    weekday = day.strftime("%A")
-    peak = PEAK_WEEKS.get((iso[0], iso[1]))
-    if peak:
-        return {"label": f"{weekday}, {peak}", "kind": "peak", "factor": a.peak_week_factor}
-    if iso[2] >= 6:
-        return {"label": f"{weekday}, weekend", "kind": "weekend", "factor": a.weekend_factor}
-    return {"label": f"{weekday}, regular week", "kind": "weekday", "factor": 1.0}
+def day_factor(day: dict, a: DemandAssumptions) -> float:
+    """Lunch demand compared with a normal weekday, before the effect of special days."""
+    base = a.weekend_factor if day["weekend"] else 1.0
+    return base + (a.peak_week_factor - base) * day["holiday_strength"] / 100
 
 
 def lift_capacity(lifts: list[LiftStatus], catchment: tuple[str, ...]) -> tuple[list, list, float | None]:
@@ -184,8 +169,12 @@ def predict(
     """Lunch forecast and plan per venue for the given lift status. `visitors` is the share of a
     normal day's visitors that weather and events bring."""
     a = assumptions or DemandAssumptions()
-    profile = day_profile(day, a)
-    rows = [_forecast(v, lifts, profile["factor"], a, visitors) for v in venues]
+    profile = days.describe(day)
+    factor = day_factor(profile, a)
+    rows = [
+        _forecast(v, lifts, factor * profile["effects"][VENUE_AREA[v.kind]] / 100, a, visitors)
+        for v in venues
+    ]
     predicted = sum(r["predicted_covers"] for r in rows)
     unserved = sum(r["unserved_covers"] for r in rows)
     # Everyone who would normally eat here is either served or counted as needing another place.

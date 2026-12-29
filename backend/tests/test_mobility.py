@@ -15,31 +15,22 @@ def zones(scenario: dict) -> dict:
     return {z["zone"]: z for z in scenario["mobility"]["zones"]}
 
 
-class PortedPlannerTest(unittest.TestCase):
-    """Expected values from the first version of the scenario_model."""
-
-    def test_baseline_matches_original(self):
-        r = mobility.plan_zone(zone("station"), "weekend", "normal", event=20, extra=1)
-        self.assertEqual(len(r["hours"]), 10)
-        self.assertEqual((r["peak"]["visitors"], r["peak"]["demand"], r["peak"]["seats"]), (480, 216, 225))
-        self.assertEqual((r["crowd_hours"], r["max_gap"]), (2, 0))
-
-    def test_seat_gap_and_extra_departures_match_original(self):
-        r = mobility.plan_zone(zone("station"), "weekend", "normal", event=100, extra=0)
-        self.assertEqual(r["extra_needed"], 4)
-
-    def test_route_ranking_matches_original(self):
-        self.assertEqual(mobility.plan([], "weekend", priority="time")["routes"][0]["id"], "taxi")
-        self.assertEqual(mobility.plan([], "weekend", priority="carbon")["routes"][0]["id"], "walk")
+NORMAL_WEEKEND = {"station": 100, "village": 100, "slopes": 100}
 
 
 class BusyIndexTest(unittest.TestCase):
+    def test_event_adds_visitors(self):
+        r = mobility.plan_zone(zone("station"), 100, "normal", event=20)
+        self.assertEqual((len(r["hours"]), r["peak"]["visitors"]), (10, 480))
+
     def test_100_is_the_busiest_hour_of_a_normal_weekend_day(self):
-        for z in mobility.plan([], "weekend")["zones"]:
+        for z in mobility.plan([], NORMAL_WEEKEND)["zones"]:
             self.assertEqual(max(h["index"] for h in z["hours"]), 100)
             self.assertTrue(all(h["index"] == h["normal_index"] for h in z["hours"]))
-        holiday = mobility.plan([], "holiday")["zones"][0]
-        self.assertEqual(max(h["index"] for h in holiday["hours"]), 130)
+
+    def test_each_area_follows_its_own_level(self):
+        zones = mobility.plan([], {"station": 150, "village": 130, "slopes": 110})["zones"]
+        self.assertEqual([max(h["index"] for h in z["hours"]) for z in zones], [150, 130, 110])
 
 
 class LiftLinkTest(unittest.TestCase):
@@ -51,16 +42,15 @@ class LiftLinkTest(unittest.TestCase):
         z = zones(scenario_model.build_scenario(WEEKDAY, gust_ms=30))
         self.assertEqual((z["slopes"]["normal_peak_visitors"], z["slopes"]["peak"]["visitors"]), (576, 188))
         self.assertEqual((z["village"]["normal_peak_visitors"], z["village"]["peak"]["visitors"]), (488, 734))
-        self.assertEqual((z["village"]["max_gap"], z["village"]["extra_needed"]), (91, 3))
         self.assertEqual(z["station"]["peak"]["visitors"], z["station"]["normal_peak_visitors"])
 
-    def test_calendar_sets_day_type_and_query_is_validated(self):
+    def test_calendar_sets_the_level_and_query_is_validated(self):
         sportlov = scenario_model.scenario_from_query(
-            {"date": "2027-02-16", "weather": "snow", "event": "20", "extra": "2"}
+            {"date": "2027-02-23", "weather": "snow", "event": "20"}
         )
-        self.assertEqual(sportlov["mobility"]["day"], "holiday")
-        self.assertEqual(zones(sportlov)["station"]["seats"], 270)
-        for bad in ({"weather": "hot"}, {"event": "101"}, {"extra": "1.5"}, {"priority": "x"}):
+        self.assertEqual(sportlov["day"]["reason"]["en"], "winter break in southern Sweden and Trøndelag")
+        self.assertEqual(max(h["index"] for h in zones(sportlov)["station"]["hours"]), 180)
+        for bad in ({"weather": "hot"}, {"event": "101"}, {"event": "1.5"}):
             with self.assertRaises(ValueError):
                 scenario_model.scenario_from_query({"date": "2027-03-16", **bad})
 

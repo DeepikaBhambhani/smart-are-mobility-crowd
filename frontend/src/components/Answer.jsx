@@ -4,7 +4,6 @@ import { comparison, toForecast } from '../forecast.js';
 export default function Answer({
   t,
   lang,
-  page,
   inputs,
   gust,
   real,
@@ -14,7 +13,6 @@ export default function Answer({
   zone,
   role,
   setRole,
-  onTravel,
 }) {
   const stopped = scenario.mobility.capacity_running < 0.5;
   const atSlopes = zone.zone === 'slopes';
@@ -27,11 +25,8 @@ export default function Answer({
   };
   const { lifts_open: open, lifts_expected: expected } = scenario.all;
   const reasons = [
-    {
-      weekday: t('weekday', 'vardag'),
-      weekend: t('weekend', 'helg'),
-      holiday: t('school holiday', 'skollov'),
-    }[scenario.mobility.day],
+    scenario.day.special?.[lang],
+    scenario.day.reason[lang],
     { snow: t('snow', 'snö'), mild: t('mild weather', 'milt väder') }[inputs.weather],
     inputs.event > 0 && t(`event +${inputs.event}%`, `evenemang +${inputs.event} %`),
     gust > 0 &&
@@ -73,11 +68,6 @@ export default function Answer({
       <p className="muted">
         {t('Based on', 'Bygger på')}: {reasons.join(', ')}
       </p>
-      {page === 'crowd' && role === 'visitor' && (
-        <button className="lang travel" onClick={onTravel}>
-          {t('See how to get around', 'Se hur du tar dig runt')}
-        </button>
-      )}
     </section>
   );
 }

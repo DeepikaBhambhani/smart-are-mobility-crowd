@@ -45,7 +45,10 @@ export default function Week({ t, lang, days, zoneId, today, inputs, change }) {
                 {index}
                 {t('%', ' %')}
               </span>
-              <span className={day.stopped.length ? 'warn' : ''}>{wind(day)}</span>
+              <span className="why">
+                {day.special && <span>{day.special[lang]}</span>}
+                <span className={day.stopped.length ? 'warn' : ''}>{wind(day)}</span>
+              </span>
             </button>
           );
         })}

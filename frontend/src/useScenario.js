@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { request } from './api.js';
 
-const START = { weather: 'normal', event: 0, extra: 0, priority: 'time', estimates: {} };
+const START = { weather: 'normal', event: 0, estimates: {} };
 
 // Loads everything the pages show, and loads the scenario again when a choice changes.
 export function useScenario() {

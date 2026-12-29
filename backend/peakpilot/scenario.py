@@ -11,8 +11,6 @@ from .lifts import rules
 from .lifts.models import AREAS, Status, area_availability, lift_catalog
 
 LUNCH = time(12, 0)
-# Calendar day kind (demand.day_profile) -> day type of the visitor-flow model.
-DAY_TYPES = {"weekday": "weekday", "weekend": "weekend", "peak": "holiday"}
 MAX_GUST_MS = 50.0
 
 
@@ -39,8 +37,6 @@ def build_scenario(
     assumptions: demand.DemandAssumptions | None = None,
     weather: str = "normal",
     event: int = 0,
-    extra: int = 0,
-    priority: str = "time",
 ) -> dict:
     """Lift status at lunch for a summit gust and forced closures, with the resulting venue plans
     and zone visitor flows. The lunch-time lift status is applied to every hour of the flow model."""
@@ -77,9 +73,7 @@ def build_scenario(
         "areas": areas,
         "all": availability["all"],
         **forecast,
-        "mobility": mobility.plan(
-            snapshot.lifts, DAY_TYPES[forecast["day"]["kind"]], weather, event, extra, priority, assumptions
-        ),
+        "mobility": mobility.plan(snapshot.lifts, forecast["day"]["levels"], weather, event, assumptions),
     }
 
 
@@ -119,8 +113,6 @@ def scenario_from_query(query: dict[str, str]) -> dict:
         parse_assumptions(query),
         weather=_choice(query, "weather", mobility.WEATHER_PCT, "normal"),
         event=_whole(query, "event", mobility.MAX_EVENT_PCT),
-        extra=_whole(query, "extra", mobility.MAX_EXTRA_DEPARTURES),
-        priority=_choice(query, "priority", mobility.PRIORITY_KEYS, "time"),
     )
 
 
@@ -160,6 +152,7 @@ def week() -> dict:
             {
                 "date": day.isoformat(),
                 "live": bool(real),
+                "special": result["day"]["special"],
                 "summit_gust_ms": real["observed_gust_ms"] if real else gust,
                 "stopped": [
                     x["name"]

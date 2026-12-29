@@ -4,7 +4,10 @@
 flowchart LR
   S[SkiStar] --> L[lifts]
   W[SMHI] --> L
-  L --> C[mobility: how busy, seats]
+  H[School holidays] --> Y[days]
+  Y --> C[mobility: how busy]
+  Y --> D
+  L --> C
   L --> D[demand: lunch and staff]
   C --> N[scenario: one answer per day]
   D --> N
@@ -23,7 +26,8 @@ All in `backend/peakpilot`:
 | `lifts/synthetic.py` | Makes up a season of lift status, for trying out forecasts. The app does not use it |
 | `live.py` | Today's lift status, saved in case SkiStar is down |
 | `smhi.py` | Wind forecast by day |
-| `mobility.py` | How busy each hour is, and shuttle seats |
+| `days.py` | School holidays, public holidays and travel days, and how busy they make each area |
+| `mobility.py` | How busy each hour is |
 | `demand.py` | Lunch guests, food and staff |
 | `scenario.py` | Puts it all together for one day or the next seven |
 
@@ -32,7 +36,8 @@ All in `backend/peakpilot`:
 ## Rules
 
 - **Visitors per hour** = area × hour × type of day × weather × event.
-- **Seats:** 45% of visitors need a shuttle seat. Each extra shuttle adds 45 seats.
+- **Type of day:** a weekday is 80, a weekend day 100 and a full school holiday 130. Smaller holidays land in between. New Year and travel days move people between the areas.
+- **Parking** may be full from the first hour the village or the slopes reach 100, the busiest hour of a normal weekend day.
 - **Wind:** the summit is counted as 1.8 times SMHI's gust. A lift may stop when the gust that reaches it passes the limit for its type.
 - **Stopped lifts:** the ski area loses visitors when lifts in Åre By and Högzon stop, and the village gains some of them. Lunch guests move the same way.
 - **Today** always follows SkiStar. The app never changes a lift's status.
@@ -56,4 +61,4 @@ Passwords are stored as salted scrypt hashes in SQLite.
 
 ## Frontend
 
-`useScenario.js` loads the data and holds the choices. `App.jsx` puts the pages together from `components`. `advice.js`, `forecast.js`, `venues.js` and `assistant.js` turn numbers into sentences in English and Swedish, and have no React in them, so they are easy to test.
+`useScenario.js` loads the data and holds the choices. `App.jsx` puts the page together from `components`. `advice.js`, `forecast.js`, `parking.js`, `venues.js` and `assistant.js` turn numbers into sentences in English and Swedish, and have no React in them, so they are easy to test.

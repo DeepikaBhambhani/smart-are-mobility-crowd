@@ -51,9 +51,9 @@ class ScenarioTest(unittest.TestCase):
         self.assertEqual(venues(scenario)["village"]["action"], "steady")
 
     def test_holiday_week_raises_the_baseline(self):
-        scenario = scenario_model.build_scenario(date(2027, 2, 16), gust_ms=5)  # Sportlov week 7
-        self.assertEqual(scenario["day"]["kind"], "peak")
-        self.assertEqual(venues(scenario)["bjornen"]["normal_covers"], 189)
+        for day, covers in ((date(2027, 2, 16), 169), (date(2027, 2, 23), 189)):  # winter break weeks 7 and 8
+            scenario = scenario_model.build_scenario(day, gust_ms=5)
+            self.assertEqual(venues(scenario)["bjornen"]["normal_covers"], covers)
 
     def test_query_overrides_assumptions_and_rejects_bad_input(self):
         query = {"date": "2027-03-16", "gust": "30", "village_uplift": "0"}

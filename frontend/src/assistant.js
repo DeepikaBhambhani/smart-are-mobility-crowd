@@ -1,26 +1,33 @@
 // Answers questions from the numbers on the page.
 import { advise } from './advice.js';
 import { toForecast } from './forecast.js';
+import { hasTimetable, parkingAdvice } from './parking.js';
 import { venueText } from './venues.js';
 
 const TOPICS = [
-  ['seats', /seat|bus|shuttle|taxi|transport|plats|buss/i],
+  ['parking', /park|\bcar\b|\bbil|bus|drive|road|väg|\bkör/i],
   ['lunch', /lunch|restaurant|restaurang|café|cafe|staff|personal|food|\bmat\b/i],
   ['lifts', /lift|wind|storm|vind|blås/i],
   ['busy', /busy|calm|quiet|crowd|peak|pack|when|time|lugn|folk|fullt|när|trängsel|kö/i],
 ];
-const PAGE_TOPIC = { mobility: 'seats', crowd: 'busy' };
+// The topic names the server uses for the Berget model.
+const DOMAINS = { parking: 'mobility', lunch: 'lunch', lifts: 'crowd', busy: 'crowd' };
 
-export function reply(question, { scenario, zone, zoneName, page, real = false, lang = 'en' }) {
+const topicOf = question => TOPICS.find(([, words]) => words.test(question))?.[0] ?? 'busy';
+export const domainOf = question => DOMAINS[topicOf(question)];
+
+export function reply(question, { scenario, zone, zoneName, real = false, lang = 'en' }) {
   const s = (en, sv) => (lang === 'sv' ? sv : en);
-  const topic = TOPICS.find(([, words]) => words.test(question))?.[0] ?? PAGE_TOPIC[page];
-  if (topic === 'seats') {
-    return zone.max_gap
+  const topic = topicOf(question);
+  if (topic === 'parking') {
+    const { headline, action } = parkingAdvice(scenario, 'visitor', lang);
+    const last = hasTimetable(scenario.date)
       ? s(
-          `${zoneName} is ${zone.max_gap} seats short in the busiest hour. ${zone.extra_needed} more departures an hour would fix that.`,
-          `${zoneName} saknar ${zone.max_gap} platser under den mest belastade timmen. ${zone.extra_needed} avgångar till per timme löser det.`,
+          ' The last evening bus to Duved leaves Åre Resecentrum at 21:18.',
+          ' Sista kvällsbussen till Duved går från Åre Resecentrum 21:18.',
         )
-      : s(`${zoneName} has enough seats all day.`, `${zoneName} har tillräckligt med platser hela dagen.`);
+      : '';
+    return `${headline}. ${action}.${last}`;
   }
   if (topic === 'lunch') {
     const changed = scenario.venues.filter(v => v.action !== 'steady' && v.action !== 'seasonal');
