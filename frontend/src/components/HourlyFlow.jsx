@@ -1,21 +1,36 @@
 import React from 'react';
+import { peakHours } from '../advice.js';
+import { toForecast } from '../forecast.js';
+import Stats from './Stats.jsx';
 
-export default function HourlyFlow({ t, fmt, mobility, result }) {
+export default function HourlyFlow({ t, fmt, page, zone: result }) {
+  const mobility = page === 'mobility';
   const series = result.hours.map(h => ({
     hour: h.hour, value: mobility ? h.demand : h.visitors, limit: mobility ? h.seats : result.capacity,
   }));
   const maximum = Math.max(1, ...series.flatMap(h => [h.value, h.limit]));
+  const stats = mobility ? [
+    [fmt(result.peak.demand), t('Seats needed in the busiest hour', 'Platser som behövs som mest per timme')],
+    [fmt(result.seats), t('Seats per hour', 'Platser per timme')],
+    [fmt(result.max_gap), t('People without a seat', 'Personer utan plats')],
+  ] : [
+    [fmt(result.peak.visitors), t('Visitors in the busiest hour', 'Besökare som mest per timme')],
+    [peakHours(toForecast(result)).join(', '), t('Busiest time', 'Mest folk')],
+    [result.crowd_hours, t('Hours over the limit', 'Timmar över gränsen')],
+  ];
   return (
+    <>
+    <Stats items={stats} />
     <section className="panel">
       <div className="panel-head">
-        <h2>{mobility ? t('Hourly transport capacity', 'Transportkapacitet per timme') : t('Hourly visitor flow', 'Besöksflöde per timme')}</h2>
-        <span className="muted">{t('People / hour', 'Personer / timme')}</span>
+        <h2>{mobility ? t('Seats hour by hour', 'Platser timme för timme') : t('Visitors hour by hour', 'Besökare timme för timme')}</h2>
+        <span className="muted">{t('People per hour', 'Personer per timme')}</span>
       </div>
       <div className="legend">
-        <span><i className="legend-demand" />{mobility ? t('Demand', 'Efterfrågan') : t('Visitors', 'Besökare')}</span>
-        <span><i className="legend-limit" />{mobility ? t('Seats', 'Platser') : t('Planning threshold', 'Planeringsgräns')}</span>
+        <span><i className="legend-demand" />{mobility ? t('Seats needed', 'Platser som behövs') : t('Visitors', 'Besökare')}</span>
+        <span><i className="legend-limit" />{mobility ? t('Seats', 'Platser') : t('Limit', 'Gräns')}</span>
       </div>
-      <div className="hour-chart" role="img" aria-label={mobility ? t('Hourly demand and seats chart', 'Diagram över efterfrågan och platser') : t('Hourly visitors and threshold chart', 'Diagram över besökare och planeringsgräns')}>
+      <div className="hour-chart" role="img" aria-label={mobility ? t('Chart of seats needed and seats available', 'Diagram över platser som behövs och platser som finns') : t('Chart of visitors and the limit', 'Diagram över besökare och gränsen')}>
         {series.map(h => (
           <div className="hour-col" key={h.hour}>
             <div className="hour-bars">
@@ -30,9 +45,9 @@ export default function HourlyFlow({ t, fmt, mobility, result }) {
         <table>
           <thead><tr>
             <th>{t('Hour', 'Timme')}</th>
-            <th>{mobility ? t('Seat demand', 'Platsbehov') : t('Visitors', 'Besökare')}</th>
-            <th>{mobility ? t('Seats', 'Platser') : t('Threshold', 'Gräns')}</th>
-            <th>{mobility ? t('Seat gap', 'Platsgap') : t('Utilization', 'Belastning')}</th>
+            <th>{mobility ? t('Seats needed', 'Platser som behövs') : t('Visitors', 'Besökare')}</th>
+            <th>{mobility ? t('Seats', 'Platser') : t('Limit', 'Gräns')}</th>
+            <th>{mobility ? t('Without a seat', 'Utan plats') : t('Share of limit', 'Andel av gränsen')}</th>
           </tr></thead>
           <tbody>{result.hours.map(h => {
             const high = mobility ? h.gap > 0 : h.visitors >= result.capacity;
@@ -47,6 +62,8 @@ export default function HourlyFlow({ t, fmt, mobility, result }) {
           })}</tbody>
         </table>
       </div>
+      {mobility && result.max_gap > 0 && <p className="result">{t(`${result.extra_needed} more shuttles per hour would give everyone a seat.`, `${result.extra_needed} bussar till per timme skulle ge alla en plats.`)}</p>}
     </section>
+    </>
   );
 }

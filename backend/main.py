@@ -1,18 +1,16 @@
-import json
 import os
-from pathlib import Path
 from typing import Literal
-from fastapi import FastAPI, HTTPException, Request, Depends
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 from . import berget, auth
-from .planner import Scenario, plan
+from .peakpilot import scenario
 from .agents import Domain, route, demo
 import hmac
 
-app = FastAPI(title="Smart Åre Mobility & Crowd", version="1.0.0")
+app = FastAPI(title="Smart Åre", version="1.0.0")
 origins = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:4173").split(",") if x.strip() and x.strip() != "*"]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 app.include_router(auth.router)
@@ -43,14 +41,24 @@ class ChatResponse(BaseModel):
 def health():
     return {"status":"ok","mode":"berget" if berget.enabled() else "demo","inference_configured":berget.configured() if berget.enabled() else False}
 
-@app.get("/api/demo-data", dependencies=[Depends(auth.require_user)])
-def dataset():
-    return json.loads((Path(__file__).resolve().parents[1] / "data/demo.json").read_text(encoding="utf-8"))
+@app.get("/api/config")
+def config():
+    return scenario.config()
 
-@app.post("/api/mobility-crowd/plan")
-def calculate(body: Scenario, request: Request, user: auth.User):
-    auth.enforce_origin(request)
-    return plan(body)
+@app.get("/api/scenario")
+def get_scenario(request: Request):
+    try:
+        return scenario.scenario_from_query(dict(request.query_params))
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from None
+
+@app.get("/api/live")
+def live(refresh: bool = False):
+    """Latest lift status from SkiStar's public pages, fetched at most every 10 minutes."""
+    try:
+        return scenario.live_state(refresh)
+    except OSError:
+        raise HTTPException(502, "Could not read SkiStar's pages") from None
 
 @app.post("/api/chat", response_model=ChatResponse)
 async def chat(body: ChatRequest, request: Request, user: auth.User):

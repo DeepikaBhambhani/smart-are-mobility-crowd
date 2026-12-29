@@ -1,5 +1,4 @@
-"""Optional: start login-enabled Vite and FastAPI; use a disposable AUTH_DB_PATH.
-Requires Playwright and Chromium. Creates a fictional temporary test user."""
+"""Tests sign up and sign in. Start the backend with a throwaway AUTH_DB_PATH and `npm run dev` first."""
 import os
 import secrets
 from playwright.sync_api import sync_playwright

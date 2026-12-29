@@ -8,8 +8,11 @@ from __future__ import annotations
 
 import html
 import re
+import ssl
 import time
 from urllib.request import Request, urlopen
+
+import certifi
 
 from .models import LiftStatus, Reason, Snapshot, Status, stockholm_naive, to_stockholm
 
@@ -152,7 +155,9 @@ def parse_overview(page: str) -> tuple[dict, list[dict]]:
 
 def _get(url: str, timeout: float) -> str:
     request = Request(url, headers={"User-Agent": USER_AGENT, "Accept-Language": "sv"})
-    with urlopen(request, timeout=timeout) as response:
+    # Python on Windows does not always find the system certificates.
+    context = ssl.create_default_context(cafile=certifi.where())
+    with urlopen(request, timeout=timeout, context=context) as response:
         return response.read().decode("utf-8", "replace")
 
 

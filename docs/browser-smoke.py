@@ -1,15 +1,18 @@
-"""Optional module smoke: run public-demo Vite preview on port 4173."""
+"""Clicks through the running app. Start the backend and `npm run dev` first."""
 import os
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None,args=["--no-sandbox"])
-    page=browser.new_page(viewport={"width":1280,"height":900})
-    page.goto("http://localhost:4173/")
-    page.get_by_role("heading",name="Smart Mobility",exact=True).wait_for()
-    page.get_by_label("Day type").select_option("holiday")
-    page.get_by_role("button",name="Crowd Planning").click()
-    page.get_by_role("heading",name="Crowd Planning").wait_for()
-    assert page.get_by_label("Day type").input_value()=="holiday"
-    page.get_by_role("button",name="Change language").click()
-    page.get_by_role("heading",name="Besöksplanering").wait_for()
+    browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None, args=["--no-sandbox"])
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    page.goto("http://localhost:5173/")
+    page.get_by_role("heading", name="Smart Mobility", exact=True).wait_for()
+    page.get_by_label("Area").select_option("slopes")
+    page.get_by_role("button", name="Storm").click()
+    page.get_by_role("heading", name="Most lifts by Åre village are stopped").wait_for()
+    page.get_by_role("button", name="Crowd Planning").click()
+    page.get_by_role("heading", name="Visitors hour by hour").wait_for()
+    page.get_by_role("button", name="Lunch Planning").click()
+    page.get_by_text("No lifts run here").first.wait_for()
+    page.get_by_role("button", name="Byt till svenska").click()
+    page.get_by_role("heading", name="Lunchplanering").wait_for()
     browser.close()

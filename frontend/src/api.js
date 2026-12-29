@@ -1,5 +1,4 @@
-const base = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '');
-export const publicDemo = import.meta.env.VITE_PUBLIC_DEMO === 'true';
+const base = (import.meta.env?.VITE_API_BASE_URL || '').replace(/\/$/, '');
 
 export async function request(path, body) {
   const post = body !== undefined;

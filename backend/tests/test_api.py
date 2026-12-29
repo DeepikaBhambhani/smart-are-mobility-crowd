@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 from backend.main import app
 from backend import berget
+from backend.peakpilot import scenario
 client = TestClient(app)
 
 @pytest.fixture(autouse=True)
@@ -20,10 +21,20 @@ def test_health(monkeypatch):
     monkeypatch.setenv("AI_MODE","demo")
     assert client.get("/health").json()["mode"] == "demo"
 
-def test_dataset():
-    zones = client.get("/api/demo-data").json()["zones"]
-    assert len(zones) == 3
-    assert zones[0]["en"] == "Åre station area"
+def test_pages_open_without_login():
+    client.cookies.clear()
+    config = client.get("/api/config").json()
+    assert config["zones"][0]["en"] == "Åre station area"
+    calm = client.get("/api/scenario", params={"date": "2027-03-16", "gust": 5}).json()
+    storm = client.get("/api/scenario", params={"date": "2027-03-16", "gust": 30}).json()
+    assert storm["all"]["lifts_open"] < calm["all"]["lifts_open"]
+    assert client.get("/api/scenario", params={"date": "2027-07-01"}).status_code == 400
+
+def test_live_reports_unreachable_source(monkeypatch):
+    def fail(refresh): raise OSError("private detail")
+    monkeypatch.setattr(scenario, "live_state", fail)
+    r = client.get("/api/live")
+    assert r.status_code == 502 and "private" not in r.text
 
 def test_bilingual_routing(monkeypatch):
     monkeypatch.setenv("AI_MODE","demo")
@@ -31,7 +42,7 @@ def test_bilingual_routing(monkeypatch):
     assert r.status_code==200
     assert r.json()["domain"]=="crowd"
     assert r.json()["mode"]=="demo"
-    assert "simulerade" in r.json()["answer"]
+    assert "timme" in r.json()["answer"]
 
 def test_explicit_domain(monkeypatch):
     monkeypatch.setenv("AI_MODE","demo")

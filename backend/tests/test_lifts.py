@@ -2,8 +2,8 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-from peakpilot.lifts import skistar, synthetic
-from peakpilot.lifts.models import Reason, Snapshot, Status, area_availability, load_catalog
+from backend.peakpilot.lifts import skistar, synthetic
+from backend.peakpilot.lifts.models import Reason, Snapshot, Status, area_availability, load_catalog
 
 FIXTURES = Path(__file__).parent / "fixtures"
 TS = "2026-12-28T12:00:00+01:00"

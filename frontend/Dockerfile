@@ -3,7 +3,6 @@ WORKDIR /app
 COPY frontend/package*.json ./frontend/
 RUN cd frontend && npm ci
 COPY frontend ./frontend
-COPY data ./data
 RUN cd frontend && npm run build
 FROM nginx:alpine
 COPY --from=build /app/frontend/dist /usr/share/nginx/html

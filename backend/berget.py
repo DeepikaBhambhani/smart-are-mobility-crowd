@@ -1,4 +1,4 @@
-"""Opt-in OpenAI-compatible inference scaffold; no provider credentials in code."""
+"""Calls Berget AI when AI_MODE=berget. Keys come from the environment."""
 import os
 from urllib.parse import urlparse
 import httpx

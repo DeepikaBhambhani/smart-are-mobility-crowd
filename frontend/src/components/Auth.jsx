@@ -21,10 +21,10 @@ export default function Auth({ t, lang, switchLang, onBack, onSignedIn }) {
     }
   }
   const messages = {
-    401: t('Incorrect login ID or password.', 'Felaktigt användarnamn eller lösenord.'),
-    403: t('Registration or this request is blocked. Contact your administrator.', 'Registrering eller begäran är blockerad. Kontakta administratören.'),
-    409: t('This login ID is unavailable.', 'Användarnamnet är inte tillgängligt.'),
-    422: t('Use 3 to 40 letters, numbers, dots, underscores or hyphens; new passwords must have at least 12 characters.', 'Använd 3 till 40 bokstäver, siffror, punkter, understreck eller bindestreck. Nya lösenord måste ha minst 12 tecken.'),
+    401: t('Wrong username or password.', 'Felaktigt användarnamn eller lösenord.'),
+    403: t('New accounts are turned off.', 'Det går inte att skapa nya konton.'),
+    409: t('This username is taken.', 'Användarnamnet är upptaget.'),
+    422: t('Use 3 to 40 letters, numbers, dots, underscores or hyphens. New passwords must have at least 12 characters.', 'Använd 3 till 40 bokstäver, siffror, punkter, understreck eller bindestreck. Nya lösenord måste ha minst 12 tecken.'),
     429: t('Too many attempts. Try again in a few minutes.', 'För många försök. Försök igen om några minuter.'),
   };
   return (
@@ -33,8 +33,8 @@ export default function Auth({ t, lang, switchLang, onBack, onSignedIn }) {
         <span className="auth-brand"><span className="logo">Å</span> Smart Åre</span>
         <div className="auth-copy">
           <p className="eyebrow">ÅRE / SWEDEN</p>
-          <h1>{t('A smarter, more connected Åre.', 'Ett smartare, mer sammanlänkat Åre.')}</h1>
-          <p>{t('Your mobility and crowd planning workspace.', 'Din arbetsplats för mobilitet och besöksflöden.')}</p>
+          <h1>{t('Know when Åre is busy', 'Se när det är mycket folk i Åre')}</h1>
+          <p>{t('Travel, visitors and lunch in one place.', 'Resor, besökare och lunch på ett ställe.')}</p>
         </div>
         <div className="hero-art" aria-hidden="true"><div className="peak p1" /><div className="peak p2" /><div className="peak p3" /><div className="lake" /></div>
       </section>
@@ -45,23 +45,23 @@ export default function Auth({ t, lang, switchLang, onBack, onSignedIn }) {
         </div>
         <div className="auth-form">
           <div className="auth-kicker"><span className="logo">Å</span> Smart Åre</div>
-          <h1>{register ? t('Create your account', 'Skapa ditt konto') : t('Welcome back', 'Välkommen tillbaka')}</h1>
-          <p className="intro">{register ? t('Choose a login ID and a unique password.', 'Välj ett användarnamn och ett unikt lösenord.') : t('Sign in to your Smart Åre workspace.', 'Logga in på din Smart Åre-arbetsplats.')}</p>
+          <h1>{register ? t('Create an account', 'Skapa ett konto') : t('Sign in', 'Logga in')}</h1>
+          <p className="intro">{register ? t('Pick a username and a new password.', 'Välj ett användarnamn och ett nytt lösenord.') : t('You can use the whole app without an account.', 'Du kan använda hela appen utan konto.')}</p>
           <form onSubmit={submit}>
-            <label className="field">{t('Login ID', 'Användarnamn')}
-              <input autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} minLength={3} maxLength={40} required placeholder="yourname" />
+            <label className="field">{t('Username', 'Användarnamn')}
+              <input autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} minLength={3} maxLength={40} required />
             </label>
             <label className="field">{t('Password', 'Lösenord')}
               <input type="password" autoComplete={register ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} minLength={register ? 12 : 1} maxLength={128} required
-                placeholder={register ? t('At least 12 characters', 'Minst 12 tecken') : t('Enter your password', 'Ange ditt lösenord')} />
+                placeholder={register ? t('At least 12 characters', 'Minst 12 tecken') : ''} />
             </label>
-            {error > 0 && <div className="notice" role="alert">{messages[error] || t('Login service unavailable. Start the Smart Åre backend and use the same-origin application URL.', 'Inloggningstjänsten är otillgänglig. Starta Smart Åre-backend och använd samma webbursprung.')}</div>}
-            <button className="primary auth-submit" disabled={busy}>{busy ? t('Please wait…', 'Vänta…') : register ? t('Create account', 'Skapa konto') : t('Sign in', 'Logga in')}</button>
+            {error > 0 && <div className="notice" role="alert">{messages[error] || t('Cannot reach the server. Try again.', 'Servern svarar inte. Försök igen.')}</div>}
+            <button className="primary auth-submit" disabled={busy}>{busy ? t('Wait', 'Vänta') : register ? t('Create account', 'Skapa konto') : t('Sign in', 'Logga in')}</button>
           </form>
           <button className="auth-switch" onClick={() => { setRegister(!register); setPassword(''); setError(0); }}>
             {register ? t('Already have an account? Sign in', 'Har du redan ett konto? Logga in') : t('New here? Create an account', 'Ny här? Skapa ett konto')}
           </button>
-          <p className="muted">{t('Independent demonstration. Do not reuse your personal passwords.', 'Oberoende demonstration. Återanvänd inte dina privata lösenord.')}</p>
+          <p className="muted">{t('This is a demo. Do not use a password you use elsewhere.', 'Det här är en demo. Använd inte ett lösenord du har på andra ställen.')}</p>
         </div>
       </main>
     </div>

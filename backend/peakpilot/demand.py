@@ -10,7 +10,7 @@ import math
 from dataclasses import dataclass, field
 from datetime import date
 
-from .lifts.models import AREAS, ASSUMED_CAPACITY_PPH, PLANNED, LiftStatus, Status
+from .lifts.models import ASSUMED_CAPACITY_PPH, PLANNED, LiftStatus, Status
 
 # Forecast changes smaller than this are treated as "plan as normal".
 ACT_THRESHOLD = 0.10
@@ -62,7 +62,7 @@ VENUES = (
           80, 120, ("duved",)),
 )
 
-# School-holiday weeks of winter 2026/27 as (ISO year, ISO week). Sportlov falls in weeks 7–10
+# School-holiday weeks of winter 2026/27 as (ISO year, ISO week). Sportlov falls in weeks 7 to 10
 # depending on region; the Christmas and Easter weeks are approximate.
 PEAK_WEEKS = {
     (2026, 52): "Christmas week",
@@ -99,10 +99,6 @@ def lift_capacity(lifts: list[LiftStatus], catchment: tuple[str, ...]) -> tuple[
     capacity = sum(ASSUMED_CAPACITY_PPH[s.lift_type] for s in expected)
     share = sum(ASSUMED_CAPACITY_PPH[s.lift_type] for s in running) / capacity if capacity else None
     return expected, running, share
-
-
-def _catchment_names(venue: Venue) -> str:
-    return " and ".join(AREAS[c] for c in venue.catchment if c in AREAS)
 
 
 def _forecast(venue: Venue, lifts: list[LiftStatus], factor: float, a: DemandAssumptions) -> dict:
@@ -144,67 +140,21 @@ def _forecast(venue: Venue, lifts: list[LiftStatus], factor: float, a: DemandAss
         value = (plan_covers - normal) * (a.avg_spend_sek - food_cost)
         value -= (plan_staff - normal_staff) * a.staff_shift_cost_sek
 
-    if venue.kind == "slope":
-        why = (
-            f"{len(running)} of {len(expected)} lifts that bring guests here are running "
-            f"({share:.0%} of their capacity)."
-            if share is not None
-            else "The lifts that bring guests here are not scheduled to run on this date."
-        )
-    elif share < 1:
-        why = (
-            f"{1 - share:.0%} of lift capacity in {_catchment_names(venue)} is down, "
-            "so more guests come off the mountain and eat in the village."
-        )
-    else:
-        why = f"All scheduled lifts in {_catchment_names(venue)} are running."
-
-    roster = (
-        f"Roster {plan_staff} staff instead of {normal_staff}."
-        if plan_staff != normal_staff
-        else f"Keep the roster at {normal_staff} staff."
-    )
-    if action == "seasonal":
-        headline, advice = "Not in season", ["No forecast: this venue's lifts are not scheduled to run."]
-    elif action == "close":
-        headline = "No lift access"
-        advice = [
-            "Expect no ski-in guests: plan to stay closed or run a skeleton service.",
-            f"Hold back food preparation for about {normal} covers.",
-            f"Release or reassign {normal_staff} staff.",
-        ]
-    elif action == "reduce":
-        headline = "Reduce preparation"
-        advice = [f"Prepare about {predicted} covers instead of {normal}.", roster]
-    elif action == "increase":
-        headline = "Prepare for more guests"
-        advice = [f"Prepare about {predicted} covers instead of {normal}.", roster]
-    else:
-        headline, advice = "Plan as normal", [f"Prepare about {normal} covers with {normal_staff} staff."]
-    if unserved:
-        advice.append(
-            f"About {unserved} more guests than you can seat: consider takeaway or a longer lunch service."
-        )
-
     return {
         "venue_id": venue.venue_id,
-        "name": venue.name,
         "kind": venue.kind,
-        "location": venue.location,
         "normal_covers": normal,
         "predicted_covers": predicted,
         "unserved_covers": unserved,
         "change_pct": round(change * 100, 1),
         "lifts_running": len(running),
         "lifts_expected": len(expected),
+        "capacity_running": share,
         "normal_staff": normal_staff,
         "plan_staff": plan_staff,
         "plan_covers": plan_covers,
         "value_sek": round(value),
         "action": action,
-        "headline": headline,
-        "advice": advice,
-        "why": why,
     }
 
 

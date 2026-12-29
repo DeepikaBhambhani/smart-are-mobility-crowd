@@ -1,4 +1,4 @@
-"""Lift-status tools: python -m peakpilot.lifts {fetch,generate,simulate}"""
+"""Lift-status tools: python -m backend.peakpilot.lifts {fetch,generate,simulate}"""
 from __future__ import annotations
 
 import argparse
@@ -52,7 +52,7 @@ def _simulate(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="python -m peakpilot.lifts", description=__doc__)
+    parser = argparse.ArgumentParser(prog="python -m backend.peakpilot.lifts", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
 
     fetch = sub.add_parser("fetch", help="read today's status from Skistar's public pages")

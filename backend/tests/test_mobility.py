@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from peakpilot import app, mobility
+from backend.peakpilot import scenario as app, mobility
 
 WEEKDAY = date(2027, 3, 16)  # Tuesday in a regular week, high zone open
 
@@ -15,7 +15,7 @@ def zones(scenario: dict) -> dict:
 
 
 class PortedPlannerTest(unittest.TestCase):
-    """Expected values are those asserted by the original prototype's own tests."""
+    """Expected values from the first version of the app."""
 
     def test_baseline_matches_original(self):
         r = mobility.plan_zone(zone("station"), "weekend", "normal", event=20, extra=1)

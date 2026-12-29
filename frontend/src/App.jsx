@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import data from '../../data/demo.json';
-import { publicDemo, request } from './api.js';
-import { defaults, plan } from './demo.js';
-import { sampleForecast } from './forecast.js';
+import { request } from './api.js';
 import Answer from './components/Answer.jsx';
 import Assistant from './components/Assistant.jsx';
 import Auth from './components/Auth.jsx';
 import HourlyFlow from './components/HourlyFlow.jsx';
-import Insights from './components/Insights.jsx';
-import Scenario from './components/Scenario.jsx';
+import Journeys from './components/Journeys.jsx';
+import Lifts from './components/Lifts.jsx';
+import Lunch from './components/Lunch.jsx';
+import Settings from './components/Settings.jsx';
+
+const START = { gust: 0, closed: [], weather: 'normal', event: 0, extra: 0, priority: 'time', estimates: {} };
 
 export default function App() {
   const [lang, setLang] = useState('en');
@@ -17,39 +18,55 @@ export default function App() {
   const [notice, setNotice] = useState('');
   const [role, setRole] = useState('visitor');
   const [page, setPage] = useState('mobility');
-  const [scenario, setScenario] = useState(defaults);
-  const [server, setServer] = useState(null);
-  const [status, setStatus] = useState('');
+  const [zoneId, setZoneId] = useState('station');
+  const [config, setConfig] = useState(null);
+  const [inputs, setInputs] = useState(START);
+  const [scenario, setScenario] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [live, setLive] = useState(null);
 
   const t = (en, sv) => (lang === 'sv' ? sv : en);
-  const fmt = n => new Intl.NumberFormat(lang === 'sv' ? 'sv-SE' : 'en-SE').format(n);
+  const locale = lang === 'sv' ? 'sv-SE' : 'en-GB';
+  const fmt = n => new Intl.NumberFormat(locale).format(n);
   const switchLang = () => setLang(lang === 'en' ? 'sv' : 'en');
 
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
-  // Signing in is optional, so a missing session or backend is not an error here.
-  useEffect(() => { if (!publicDemo) request('/api/auth/me').then(setUser).catch(() => {}); }, []);
+  // Nobody has to sign in, so a missing session is not an error.
+  useEffect(() => { request('/api/auth/me').then(setUser).catch(() => {}); }, []);
+  useEffect(() => {
+    request('/api/config').then(c => {
+      setConfig(c);
+      setInputs(i => ({ ...i, date: c.default_date }));
+    }).catch(() => setFailed(true));
+  }, []);
 
-  const key = JSON.stringify(scenario);
-  const fromServer = server?.key === key;
-  const result = fromServer ? server.result : plan(scenario);
-  const zone = data.zones.find(z => z.id === scenario.zone);
-  const mobility = page === 'mobility';
+  useEffect(() => {
+    if (!inputs.date) return undefined;
+    let current = true;
+    // A short wait keeps a slider drag from sending a request per step.
+    const timer = setTimeout(() => {
+      const { closed, estimates, ...rest } = inputs;
+      request(`/api/scenario?${new URLSearchParams({ ...rest, closed: closed.join(','), ...estimates })}`)
+        .then(s => { if (current) { setScenario(s); setFailed(false); } })
+        .catch(() => { if (current) setFailed(true); });
+    }, 60);
+    return () => { current = false; clearTimeout(timer); };
+  }, [inputs]);
 
-  const update = next => { setScenario(next); setServer(null); setStatus(''); };
-  const change = (name, value) => update({ ...scenario, [name]: value });
+  const change = (name, value) => {
+    if (['date', 'gust', 'closed'].includes(name)) setLive(null);
+    setInputs(i => ({ ...i, [name]: value }));
+  };
+  const reset = () => { setLive(null); setInputs({ ...START, date: config.default_date }); };
 
-  function expired() {
-    setUser(null);
-    setNotice(t('You were signed out. The app still works without an account.', 'Du har loggats ut. Appen fungerar även utan konto.'));
-  }
-  async function calculate() {
-    setStatus('loading');
+  async function loadLive() {
+    setLive({ status: 'loading' });
     try {
-      setServer({ key, result: await request('/api/mobility-crowd/plan', scenario) });
-      setStatus('done');
-    } catch (e) {
-      if (e.status === 401) expired();
-      setStatus('error');
+      const today = await request('/api/live?refresh=true');
+      setInputs(i => ({ ...i, date: today.date, gust: today.gust_ms, closed: today.closed }));
+      setLive({ status: 'done', ...today });
+    } catch {
+      setLive({ status: 'error' });
     }
   }
   async function signOut() {
@@ -58,7 +75,7 @@ export default function App() {
       setUser(null);
       setNotice('');
     } catch {
-      setNotice(t('Could not sign out. Please try again.', 'Det gick inte att logga ut. Försök igen.'));
+      setNotice(t('Could not sign out. Try again.', 'Det gick inte att logga ut. Försök igen.'));
     }
   }
 
@@ -67,57 +84,60 @@ export default function App() {
       onSignedIn={u => { setUser(u); setNotice(''); setSigningIn(false); }} />;
   }
 
-  const metrics = mobility ? [
-    [fmt(result.peak.demand), t('Peak seat demand / h', 'Platsbehov vid topp / h')],
-    [fmt(result.peak.seats), t('Available seats / h', 'Tillgängliga platser / h')],
-    [fmt(result.max_gap), t('Largest seat gap / h', 'Största platsgap / h')],
-  ] : [
-    [fmt(result.peak.visitors), t('Peak visitors / h', 'Besökare vid topp / h')],
-    [result.peak.hour, t('Peak time', 'Topptid')],
-    [result.crowd_hours, t('Hours at/above threshold', 'Timmar vid/över gräns')],
-  ];
-  const shared = { t, fmt, lang, mobility, scenario, change, result };
+  const lunch = page === 'lunch';
+  const mobility = page === 'mobility';
+  const zone = scenario?.mobility.zones.find(z => z.zone === zoneId);
+  const zoneName = config?.zones.find(z => z.id === zoneId)[lang];
+  const date = scenario && new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${scenario.date}T12:00`));
+  const pages = {
+    mobility: ['↔', t('Smart Mobility', 'Smart mobilitet'), t('See if there are enough shuttle seats, hour by hour.', 'Se om platserna på bussarna räcker, timme för timme.')],
+    crowd: ['◉', t('Crowd Planning', 'Besöksplanering'), t('See how busy each hour gets.', 'Se hur mycket folk det blir varje timme.')],
+    lunch: ['◐', t('Lunch Planning', 'Lunchplanering'), t('See how many lunch guests to expect when lifts stop.', 'Se hur många lunchgäster som kommer när liftar står still.')],
+  };
+  const shared = { t, fmt, lang, page, inputs, change, scenario, zone };
 
   return (
     <>
       <header><div className="shell top">
-        <div className="brand"><span className="logo">Å</span><span>Smart Åre<small>{t('Mobility & crowd planning', 'Mobilitet & besöksplanering')}</small></span></div>
+        <div className="brand"><span className="logo">Å</span><span>Smart Åre<small>{t('Travel, visitors and lunch', 'Resor, besökare och lunch')}</small></span></div>
         <div className="top-right">
           {user && <span className="account-name" title={user.username}>{user.username}</span>}
-          {!publicDemo && (user
+          {user
             ? <button className="lang" onClick={signOut}>{t('Sign out', 'Logga ut')}</button>
-            : <button className="lang" onClick={() => setSigningIn(true)}>{t('Sign in', 'Logga in')}</button>)}
-          <span className="demo-tag"><i />{t('Simulation', 'Simulering')}</span>
-          <button className="lang" onClick={switchLang} aria-label="Change language">{lang === 'en' ? 'SV' : 'EN'}</button>
+            : <button className="lang" onClick={() => setSigningIn(true)}>{t('Sign in', 'Logga in')}</button>}
+          <span className="demo-tag"><i />Demo</span>
+          <button className="lang" onClick={switchLang} aria-label={t('Byt till svenska', 'Switch to English')}>{lang === 'en' ? 'SV' : 'EN'}</button>
         </div>
       </div></header>
       <div className="shell layout">
         <aside>
-          <div className="side-label">{t('PLANNING WORKSPACE', 'PLANERINGSYTA')}</div>
-          <nav aria-label={t('Modules', 'Moduler')}>
-            <button className={mobility ? 'active' : ''} onClick={() => setPage('mobility')}><span>↔</span>{t('Smart Mobility', 'Smart mobilitet')}</button>
-            <button className={mobility ? '' : 'active'} onClick={() => setPage('crowd')}><span>◉</span>{t('Crowd Planning', 'Besöksplanering')}</button>
+          <nav aria-label={t('Pages', 'Sidor')}>
+            {Object.entries(pages).map(([id, [icon, label]]) => (
+              <button key={id} className={page === id ? 'active' : ''} aria-current={page === id ? 'page' : undefined} onClick={() => setPage(id)}><span aria-hidden="true">{icon}</span>{label}</button>
+            ))}
           </nav>
-          <div className="side-note">{t('Independent demonstration. Fictional data only; no live information or operational safety guidance.', 'Oberoende demonstration. Endast fiktiva data; inga liveuppgifter eller operativa säkerhetsråd.')}</div>
+          <div className="side-note">{t('Made at the Smart Åre Hackathon.', 'Gjord på Smart Åre Hackathon.')}</div>
         </aside>
         <main>
           <div className="module-heading">
-            <p className="eyebrow">{zone[lang]} · {t('SCENARIO MODEL', 'SCENARIOMODELL')}</p>
-            <h1>{mobility ? t('Smart Mobility', 'Smart mobilitet') : t('Crowd Planning', 'Besöksplanering')}</h1>
-            <p className="intro">{mobility
-              ? t('Explore the relationship between travel demand and available transport capacity.', 'Undersök sambandet mellan reseefterfrågan och tillgänglig transportkapacitet.')
-              : t('Explore hourly visitor flows and identify periods of higher simulated demand.', 'Undersök besöksflöden per timme och hitta perioder med högre simulerad efterfrågan.')}</p>
+            {scenario && <p className="eyebrow">{lunch ? date : `${zoneName} · ${date}`}</p>}
+            <h1>{pages[page][1]}</h1>
+            <p className="intro">{pages[page][2]}</p>
           </div>
           {notice && <div className="notice" role="status">{notice}</div>}
-          <div className="notice">{t('Synthetic scenario, not live sensor, traffic, timetable or crowd-safety data.', 'Syntetiskt scenario, inte liveuppgifter från sensorer, trafik, tidtabeller eller säkerhetsdata.')}</div>
-          <Answer t={t} lang={lang} forecast={sampleForecast(result, scenario, lang)} role={role} setRole={setRole} />
-          <Scenario {...shared} zones={data.zones} reset={() => update(defaults)} signedIn={!!user}
-            status={status} fromServer={fromServer} calculate={calculate} />
-          <div className="stats">{metrics.map(([value, label]) => <div key={label}><strong>{value}</strong>{label}</div>)}</div>
-          <HourlyFlow {...shared} />
-          <Insights {...shared} />
-          <Assistant key={page} t={t} lang={lang} domain={page} signedIn={!!user} onExpired={expired} />
-          <footer>Smart Åre · Mobility & Crowd v1.0 · {t('Independent prototype', 'Oberoende prototyp')}</footer>
+          {failed && <div className="notice" role="alert">{t('Cannot reach the server. The numbers may be out of date.', 'Servern svarar inte. Siffrorna kan vara gamla.')}</div>}
+          <div className="notice">{t('The lifts are real, from SkiStar. Visitor and restaurant numbers are made up for this demo.', 'Liftarna är verkliga och kommer från SkiStar. Siffrorna för besökare och restauranger är påhittade för demon.')}</div>
+          {scenario && (
+            <>
+              {!lunch && <Answer {...shared} role={role} setRole={setRole} />}
+              <Settings {...shared} config={config} zoneId={zoneId} setZoneId={setZoneId} reset={reset} live={live} loadLive={loadLive} />
+              {lunch ? <Lunch {...shared} config={config} /> : <HourlyFlow {...shared} />}
+              {mobility && <Journeys {...shared} />}
+              <Lifts {...shared} config={config} />
+              <Assistant key={page + lang} {...shared} zoneName={zoneName} signedIn={!!user} onExpired={() => setUser(null)} />
+            </>
+          )}
+          <footer>Smart Åre</footer>
         </main>
       </div>
     </>

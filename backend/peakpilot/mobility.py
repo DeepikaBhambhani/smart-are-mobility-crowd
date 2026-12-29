@@ -1,9 +1,6 @@
-"""Hourly visitor-flow and shuttle-seat scenario model for three zones around Åre.
+"""Hourly visitor flow and shuttle seats for three zones around Åre, linked to lift status.
 
-Ported from the "Smart Åre — Mobility & Crowd" prototype
-(github.com/DeepikaBhambhani/smart-are-mobility-crowd, commit b287255) and linked to lift status.
-The zone inputs in data/mobility_demo.json and the factors below are fictional planning values
-from that prototype, not measured Åre data. The thresholds are not crowd-safety or capacity limits.
+The zone inputs in data/demo.json and the factors below are made up for the demo, not measured.
 """
 from __future__ import annotations
 
@@ -11,9 +8,9 @@ import json
 from functools import lru_cache
 
 from .demand import DemandAssumptions, lift_capacity
-from .lifts.models import AREAS, DATA_DIR, LiftStatus
+from .lifts.models import DATA_DIR, LiftStatus
 
-DATA_PATH = DATA_DIR / "mobility_demo.json"
+DATA_PATH = DATA_DIR / "demo.json"
 
 DAY_PCT = {"weekday": 80, "weekend": 100, "holiday": 130}
 WEATHER_PCT = {"normal": 100, "snow": 115, "mild": 90}
@@ -23,7 +20,7 @@ PRIORITY_KEYS = {"time": "minutes", "cost": "sek", "carbon": "co2"}
 MAX_EVENT_PCT = 100
 MAX_EXTRA_DEPARTURES = 10
 
-# ASSUMPTION added in this port (the original has no lift data): lift status in these areas changes
+# ASSUMPTION: lift status in these areas changes
 # zone flow. A "slope" zone follows running lift capacity, a "village" zone gains visitors as
 # capacity is lost (using DemandAssumptions.village_uplift), and the station area is not linked.
 LIFT_AREAS = ("areby", "hogzon")
@@ -40,8 +37,7 @@ def _round_half_up(n: int, d: int = 1) -> int:
 
 
 def plan_zone(zone: dict, day: str, weather: str, event: int, extra: int, lift_factor: float = 1.0) -> dict:
-    """Hourly flow, seat demand and seat gap for one zone. With lift_factor 1 this reproduces the
-    original planner exactly (same integer arithmetic)."""
+    """Hourly flow, seat demand and seat gap for one zone. A lift_factor of 1 means no lift effect."""
     data = load_data()
     seats = zone["seats"] + extra * SEATS_PER_DEPARTURE
     hours = []
@@ -63,7 +59,6 @@ def plan_zone(zone: dict, day: str, weather: str, event: int, extra: int, lift_f
     max_gap = max(h["gap"] for h in hours)
     return {
         "zone": zone["id"],
-        "name": zone["en"],
         "capacity": zone["capacity"],
         "seats": seats,
         "peak": max(hours, key=lambda h: h["visitors"]),
@@ -89,30 +84,23 @@ def plan(
     data = load_data()
     share = lift_capacity(lifts, LIFT_AREAS)[2]
     share = 1.0 if share is None else share
-    areas = " and ".join(AREAS[k] for k in LIFT_AREAS)
     zones = []
     for zone in data["zones"]:
         link = ZONE_LINK[zone["id"]]
         if link == "slope":
             factor = share
-            why = f"Follows lift capacity in {areas}: {share:.0%} is running."
         elif link == "village":
             factor = 1 + a.village_uplift * (1 - share)
-            why = (
-                f"Gains visitors as lift capacity in {areas} is lost: {1 - share:.0%} is down."
-                if share < 1
-                else f"Gains visitors when lift capacity in {areas} is lost: none is down."
-            )
         else:
             factor = 1.0
-            why = "Not linked to lift status."
-        zones.append({**plan_zone(zone, day, weather, event, extra, factor), "lift_link": why})
+        zones.append({**plan_zone(zone, day, weather, event, extra, factor)})
     return {
         "day": day,
         "weather": weather,
         "event": event,
         "extra": extra,
         "priority": priority,
+        "capacity_running": share,
         "zones": zones,
         "routes": sorted(data["routes"], key=lambda r: r[PRIORITY_KEYS[priority]]),
     }

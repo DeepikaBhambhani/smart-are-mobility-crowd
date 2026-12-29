@@ -21,7 +21,7 @@ def login(client, username="DemoUser", password=PASSWORD):
 
 def test_protected_endpoints(client):
     assert client.get("/api/auth/me").status_code == 401
-    assert client.get("/api/demo-data").status_code == 401
+    assert client.get("/api/auth/me").status_code == 401
     assert client.post("/api/chat",json={"message":"Hi"}).status_code == 401
 
 def test_persistent_salted_password_and_session(client):
@@ -36,7 +36,7 @@ def test_persistent_salted_password_and_session(client):
     assert PASSWORD not in encoded and auth.verify_password(PASSWORD, encoded)
     assert token == auth.token_hash(client.cookies[auth.COOKIE])
     assert client.get("/api/auth/me").json() == r.json()
-    assert client.get("/api/demo-data").status_code == 200
+    assert client.get("/api/auth/me").status_code == 200
     assert register(client,"otheruser").status_code == 201
     with auth.db() as c:
         assert len(set(v[0] for v in c.execute("SELECT password_hash FROM users"))) == 2

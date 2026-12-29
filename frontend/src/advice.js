@@ -30,6 +30,25 @@ export function busyWindows(forecast) {
   return windows;
 }
 
+// When most lifts by the village stand still, the hours matter less than where to go.
+export function liftAdvice(scenario, role, lang = 'en') {
+  const sv = lang === 'sv';
+  const best = scenario.areas
+    .filter(a => ['bjornen', 'duved'].includes(a.key) && a.lifts_open)
+    .sort((a, b) => b.lifts_open / b.lifts_expected - a.lifts_open / a.lifts_expected)[0];
+  const elsewhere = best && (sv
+    ? `${best.name} har ${best.lifts_open} av ${best.lifts_expected} liftar igång`
+    : `${best.name} has ${best.lifts_open} of ${best.lifts_expected} lifts running`);
+  return {
+    headline: sv ? 'De flesta liftarna vid Åre by står still' : 'Most lifts by Åre village are stopped',
+    action: {
+      visitor: elsewhere ? (sv ? `Åk någon annanstans: ${elsewhere}` : `Ski somewhere else: ${elsewhere}`) : (sv ? 'Vänta med skidåkningen' : 'Wait with the skiing'),
+      resident: sv ? 'Räkna med mer folk i byn' : 'Expect more people in the village',
+      business: sv ? 'Räkna med färre gäster i backen och fler i byn' : 'Expect fewer guests by the slopes and more in the village',
+    }[role],
+  };
+}
+
 export function advise(forecast, role, lang = 'en') {
   const sv = lang === 'sv';
   const and = sv ? ' och ' : ' and ';
@@ -60,5 +79,5 @@ export function advise(forecast, role, lang = 'en') {
       ? (sv ? 'Vanlig bemanning räcker' : 'Normal staffing is enough')
       : (sv ? `Ha full bemanning ${windows}` : `Have full staff from ${windows}`),
   }[role];
-  return { headline, action, level };
+  return { headline, action };
 }

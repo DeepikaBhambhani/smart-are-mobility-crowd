@@ -1,10 +1,16 @@
 from typing import Literal
-Domain = Literal["mobility", "crowd"]
-LANG = {
-    "mobility": ("Use the mobility dashboard to compare fictional journey options and model hourly transit seat demand. Add simulated shuttle departures and check the remaining capacity gap; verify actual services with operators.", "Jämför fiktiva resealternativ och efterfrågan på sittplatser per timme. Lägg till simulerade pendelbussavgångar och kontrollera kapacitetsgapet; verifiera verkliga tjänster med operatörerna."),
-    "crowd": ("Compare simulated hourly visitor flows against the illustrative planning threshold. Explore alternative time windows and demand scenarios. These are not verified capacity limits or safety predictions.", "Jämför simulerade besöksflöden per timme med den illustrativa planeringsgränsen. Undersök alternativa tidsfönster och scenarier. Detta är inte verifierade kapacitetsgränser eller säkerhetsprognoser.")
+Domain = Literal["mobility", "crowd", "lunch"]
+TIPS = {
+    "mobility": ("Add shuttle departures until nobody is left without a seat.", "Lägg till bussavgångar tills alla får plats."),
+    "crowd": ("Pick an hour well under the limit.", "Välj en timme som ligger långt under gränsen."),
+    "lunch": ("Check which lifts are stopped before you decide on food and staff.", "Se vilka liftar som står still innan du bestämmer mat och personal."),
+}
+WORDS = {
+    "lunch": ("lunch", "restaurant", "restaurang", "staff", "personal"),
+    "crowd": ("crowd", "visitor", "besök", "trängsel", "flöde", "kö", "queue"),
 }
 def route(message: str) -> Domain:
-    return "crowd" if any(word in message.lower() for word in ("crowd","visitor","besök","trängsel","flöde","kö","queue")) else "mobility"
+    text = message.lower()
+    return next((domain for domain, words in WORDS.items() if any(w in text for w in words)), "mobility")
 def demo(domain: Domain, language: str) -> str:
-    return LANG[domain][language == "sv"]
+    return TIPS[domain][language == "sv"]

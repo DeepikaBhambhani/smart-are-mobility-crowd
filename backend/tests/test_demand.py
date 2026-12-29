@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from peakpilot import app, demand
+from backend.peakpilot import scenario as app, demand
 
 WEEKDAY = date(2027, 3, 16)  # Tuesday in a regular week, high zone open
 

@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from enum import Enum
 from pathlib import Path
 
-DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+DATA_DIR = Path(__file__).resolve().parents[3] / "data"
 CATALOG_PATH = DATA_DIR / "are_lifts.json"
 SNAPSHOT_DIR = DATA_DIR / "snapshots"
 
