@@ -36,7 +36,7 @@ test('finds both peaks, the lull between them and the busy windows', () => {
 test('a single peak has no lull', () => {
   const f = forecast([20, 130, 50]);
   assert.equal(lullHour(f), null);
-  assert.equal(advise(f, 'visitor').action, 'Arrive at 08:00');
+  assert.equal(advise(f, 'visitor').action, 'Go at 08:00');
 });
 
 test('says busiest when other hours are very busy too', () => {
@@ -44,16 +44,17 @@ test('says busiest when other hours are very busy too', () => {
 });
 
 test('never suggests waiting for a very busy hour', () => {
-  assert.equal(advise(scaled(1.6), 'visitor').action, 'Arrive at 08:00');
+  assert.equal(advise(scaled(1.6), 'visitor').action, 'Go at 08:00');
 });
 
 test('advice changes with role, language and how busy it is', () => {
   assert.equal(advise(forecast(), 'visitor').headline, 'Very busy at 10:00 and 15:00');
-  assert.equal(advise(forecast(), 'visitor').action, 'Arrive at 08:00, or wait until 13:00');
+  assert.equal(advise(forecast(), 'visitor').action, 'Go at 08:00, or wait until 13:00');
   assert.equal(
     advise(forecast(), 'business').action,
     'Have full staff from 10:00 to 13:00 and 15:00 to 17:00',
   );
+  assert.equal(advise(forecast(), 'municipality').action, 'Clear snow and empty bins before 10:00');
   assert.equal(advise(forecast(), 'visitor', 'sv').headline, 'Väldigt mycket folk klockan 10:00 och 15:00');
   for (const role of ROLES) assert.equal(advise(scaled(0.5), role).headline, 'Calm all day');
 });

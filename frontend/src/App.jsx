@@ -8,6 +8,7 @@ import HourlyFlow from './components/HourlyFlow.jsx';
 import HowWeCount from './components/HowWeCount.jsx';
 import Lifts from './components/Lifts.jsx';
 import Lunch, { Guesses } from './components/Lunch.jsx';
+import Municipality from './components/Municipality.jsx';
 import Parking from './components/Parking.jsx';
 import Settings from './components/Settings.jsx';
 import Week from './components/Week.jsx';
@@ -22,6 +23,7 @@ export default function App() {
   const [signingIn, setSigningIn] = useState(false);
   const [notice, setNotice] = useState('');
   const [role, setRole] = useState('visitor');
+  const [venueId, setVenueId] = useState('midmountain');
   const [zoneId, setZoneId] = useState('village');
   const data = useScenario();
   const { config, scenario, week } = data;
@@ -118,7 +120,8 @@ export default function App() {
         </div>
         {scenario && (
           <div className="shell body">
-            {staffing && <Lunch {...shared} />}
+            {staffing && <Lunch {...shared} venueId={venueId} setVenueId={setVenueId} />}
+            {role === 'municipality' && <Municipality {...shared} />}
             <Parking {...shared} />
             <HourlyFlow {...shared} />
             <HowWeCount {...shared} />

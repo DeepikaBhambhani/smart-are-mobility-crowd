@@ -49,8 +49,11 @@ export function parkingAdvice(scenario, role, lang = 'en') {
     ),
     action: {
       visitor,
-      resident: s(`Drive before ${full}, or leave the car at home`, `Kör före ${full}, eller låt bilen stå`),
       business: s(`Get deliveries in before ${full}`, `Ta emot leveranser före ${full}`),
+      municipality: s(
+        `Show drivers the way to Duved and Tegefjäll before ${full}`,
+        `Visa bilister till Duved och Tegefjäll före ${full}`,
+      ),
     }[role],
   };
 }

@@ -14,7 +14,13 @@ Built at the [Smart Åre Hackathon](https://2hero.dev/hackathons/smart-are-hacka
 
 ### What it does
 
-**High-season planning.** Choose visitor, resident or business, and a day. You get the busiest hours and what to do about them. Businesses also get a lunch plan for five example restaurants. "What if" shows the same day with strong wind or a storm.
+**High-season planning.** Choose who you are and a day. You get the busiest hours and what to do about them.
+
+- **Visitors and residents** see when to go and where to park.
+- **My business** gets a lunch plan for one restaurant: guests, staff and food. There are five examples to choose from.
+- **Municipality** sees all areas and all restaurants at once, with a short list of things to do.
+
+"What if" shows the same day with strong wind or a storm.
 
 **How we count.** The busy weeks this winter, the rules behind the numbers, and what is real and what is a guess.
 

@@ -1,5 +1,5 @@
 // Turns a forecast into the one thing each kind of person should do.
-export const ROLES = ['visitor', 'resident', 'business'];
+export const ROLES = ['visitor', 'business', 'municipality'];
 
 const nextHour = hour => `${String(Number(hour.slice(0, 2)) + 1).padStart(2, '0')}:00`;
 
@@ -22,7 +22,7 @@ export function busyWindows(forecast) {
   const windows = [];
   let open = false;
   for (const { hour, index } of forecast.hours) {
-    const busy = index >= forecast.peak.index * 0.85;
+    const busy = index >= Math.floor(forecast.peak.index * 0.85);
     if (busy && open) windows.at(-1)[1] = nextHour(hour);
     else if (busy) windows.push([hour, nextHour(hour)]);
     open = busy;
@@ -54,10 +54,12 @@ export function liftAdvice(scenario, role, lang = 'en', real = false) {
         : sv
           ? 'Vänta med skidåkningen'
           : 'Wait with the skiing',
-      resident: sv ? 'Räkna med mer folk i byn' : 'Expect more people in the village',
       business: sv
         ? 'Räkna med färre gäster i backen och fler i byn'
         : 'Expect fewer guests by the slopes and more in the village',
+      municipality: sv
+        ? 'Berätta det tidigt för besökarna och räkna med mer folk i byn'
+        : 'Tell visitors early, and plan for more people in the village',
     }[role],
   };
 }
@@ -92,18 +94,11 @@ export function advise(forecast, role, lang = 'en') {
         : 'Go whenever it suits you'
       : lull
         ? sv
-          ? `Kom klockan ${quiet}, eller vänta till ${lull}`
-          : `Arrive at ${quiet}, or wait until ${lull}`
+          ? `Åk klockan ${quiet}, eller vänta till ${lull}`
+          : `Go at ${quiet}, or wait until ${lull}`
         : sv
-          ? `Kom klockan ${quiet}`
-          : `Arrive at ${quiet}`,
-    resident: calm
-      ? sv
-        ? 'Gör dina ärenden när som helst'
-        : 'Run your errands at any time'
-      : sv
-        ? `Gör ärenden klockan ${lull || quiet}, undvik ${windows}`
-        : `Run errands at ${lull || quiet}, avoid ${windows}`,
+          ? `Åk klockan ${quiet}`
+          : `Go at ${quiet}`,
     business: calm
       ? sv
         ? 'Vanlig bemanning räcker'
@@ -111,6 +106,13 @@ export function advise(forecast, role, lang = 'en') {
       : sv
         ? `Ha full bemanning ${windows}`
         : `Have full staff from ${windows}`,
+    municipality: calm
+      ? sv
+        ? 'Vanlig drift räcker'
+        : 'Normal service is enough'
+      : sv
+        ? `Ploga och töm papperskorgar före ${busyWindows(forecast)[0][0]}`
+        : `Clear snow and empty bins before ${busyWindows(forecast)[0][0]}`,
   }[role];
   return { headline, action };
 }

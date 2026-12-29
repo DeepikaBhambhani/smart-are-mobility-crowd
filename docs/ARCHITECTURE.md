@@ -61,4 +61,4 @@ Passwords are stored as salted scrypt hashes in SQLite.
 
 ## Frontend
 
-`useScenario.js` loads the data and holds the choices. `App.jsx` puts the page together from `components`. `advice.js`, `forecast.js`, `parking.js`, `venues.js` and `assistant.js` turn numbers into sentences in English and Swedish, and have no React in them, so they are easy to test.
+`useScenario.js` loads the data and holds the choices. `App.jsx` puts the page together from `components`. `advice.js`, `forecast.js`, `parking.js`, `municipality.js`, `venues.js` and `assistant.js` turn numbers into sentences in English and Swedish, and have no React in them, so they are easy to test.
