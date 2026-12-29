@@ -4,9 +4,15 @@ A crowd forecast for Åre. It shows how busy the next days will be, which lifts 
 
 Built at the [Smart Åre Hackathon](https://2hero.dev/hackathons/smart-are-hackathon) for Åre kommun's challenge High-season planning: "How might we help all of Åre see the peak coming?"
 
+[![First slide of our presentation](docs/presentation-cover.png)](https://kshyatisekhar-panda.github.io/smart-are-presentation/)
+
+[Open the presentation](https://kshyatisekhar-panda.github.io/smart-are-presentation/)
+
+## The app
+
 ![The High-season planning page](docs/screenshot.png)
 
-## What it does
+### What it does
 
 **High-season planning.** Choose visitor, resident or business, and a day. You get the busiest hours and what to do about them. Businesses also get a lunch plan for five example restaurants. "What if" shows the same day with strong wind or a storm.
 
