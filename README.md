@@ -13,9 +13,9 @@ docker compose up --build
 
 Open http://localhost:8080. The app opens straight away, with no account needed. Use the language button to switch between English and Swedish. Signing in is optional and adds the server calculation and the chat endpoint. Docker stores accounts in a persistent named volume, so users can return after restarts.
 
-### First screen
+### When to go
 
-The first screen answers one question: when is it busy, and when should I go instead? Pick visitor, resident or business to get advice for that role. The day is drawn as a ridge, with crowd levels marked like piste signs: calm (under 75% of the planning limit), busy, and packed (at or over the limit).
+The panel at the top answers one question: when is it busy, and when should I go instead? Pick visitor, resident or business to get advice for that role. An hour counts as calm under 75% of the planning threshold, busy from there, and packed at or over it.
 
 `frontend/src/forecast.js` shapes the sample scenario like the planned `GET /api/forecast` response, and `frontend/src/advice.js` turns that into advice. When the prediction engine is ready, replace `sampleForecast` with a call to it.
 
