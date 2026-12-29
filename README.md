@@ -1,41 +1,62 @@
-# Smart Åre — Mobility & Crowd v1.0
+# Smart Åre
 
-A standalone, bilingual prototype focused exclusively on two modules: Smart Mobility and Crowd Planning. Independent demonstration, not an official municipal or transport service. The earlier five-module project is not part of this package.
+A crowd forecast for Åre. It shows how busy the next days will be, which lifts the wind may stop, and how many staff and lunches a restaurant should plan for.
 
-## Start quickly
+Built at the [Smart Åre Hackathon](https://2hero.dev/hackathons/smart-are-hackathon) for Åre kommun's challenge High-season planning: "How might we help all of Åre see the peak coming?"
 
-Install Docker with Compose. From this directory:
+[![First slide of our presentation](docs/presentation-cover.png)](https://kshyatisekhar-panda.github.io/smart-are-presentation/)
+
+[Open the presentation](https://kshyatisekhar-panda.github.io/smart-are-presentation/)
+
+## The app
+
+![The High-season planning page](docs/screenshot.png)
+
+### What it does
+
+**High-season planning.** Choose visitor, resident or business, and a day. You get the busiest hours and what to do about them. Businesses also get a lunch plan for five example restaurants. "What if" shows the same day with strong wind or a storm.
+
+**How we count.** The busy weeks this winter, the rules behind the numbers, and what is real and what is a guess.
+
+**Parking and roads.** When parking in Åre village may be full, where it is free, which ski bus to take and when the last one goes back. It also points out the days when many people arrive or go home.
+
+The app is in English and Swedish. You do not need an account.
+
+## Where the numbers come from
+
+| Number | Source |
+|---|---|
+| Lifts, opening hours, season dates, lift status today | SkiStar's public pages |
+| Wind and temperature, about ten days ahead | [SMHI's open data](https://www.smhi.se/data) |
+| Which lifts may stop on later days | Our estimate from SMHI's wind |
+| School holidays | Swedish and Norwegian school calendars for winter 2026/27 |
+| Parking rules and ski bus times | [SkiStar](https://skistar.com/en/ski-destinations/are/winter-in-are/services/ski-bus/). Bus times cover 18 December to 13 March |
+| How busy it gets, and when parking is full | Our estimate. 100% is the busiest hour of a normal weekend day |
+| Restaurants | Made up for the demo |
+
+The estimates are simple rules, not a trained model. [How it works](docs/ARCHITECTURE.md) explains them.
+
+## Run it
+
+With Docker:
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-Open http://localhost:8080, select **Create an account**, choose a unique login ID and a new password of at least 12 characters. Use EN/SV to change the language. Docker stores accounts in a persistent named volume, so users can return after restarts.
+Open http://localhost:8080.
 
-### Two modules
-
-| Module | Functions |
-|---|---|
-| Smart Mobility | Shared area/day/weather/event scenario, hourly transport demand vs seats, peak seat gap, hypothetical additional shuttle departures, sortable fictional journey options by time, cost and emissions. |
-| Crowd Planning | Shared area/day/weather/event scenario, hourly modeled visitor flow, illustrative threshold comparison, peak time, hours at or above the threshold, scenario insights. |
-
-Every number is synthetic. The labels refer to generic areas around Åre, not validated route or venue locations. The thresholds are illustrative planning parameters, **not operational crowd capacity, safety limits, emergency guidance or actual forecasts**. No real-time sensors, driver tracking, public transport APIs, bookings or alerts are integrated. The planning assistant is rule-based by default.
-
-## Direct local development (without Docker)
-
-Node.js 22+ and Python 3.12+.
+Without Docker, you need Python 3.12 and Node.js 22.13 or later. Start the backend:
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
 pip install -r backend/requirements-dev.txt
-AUTH_COOKIE_SECURE=false python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+python -m uvicorn backend.main:app --port 8000
 ```
 
-Windows PowerShell: activate with `.venv\Scripts\Activate.ps1`, set `$env:AUTH_COOKIE_SECURE='false'` and then run uvicorn. Only disable Secure cookies on local loopback.
-
-In a second terminal:
+Then the frontend, in a second terminal:
 
 ```bash
 cd frontend
@@ -43,72 +64,47 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. Vite proxies /api to FastAPI. Use same-origin paths; leave VITE_API_BASE_URL unset. The frontend instantly computes a local scenario preview; **Calculate on server** submits the same settings to the authenticated FastAPI planner and displays its result. Both use the same synthetic dataset and integer rounding convention. The planning assistant calls the authenticated chat endpoint. 
+Open http://localhost:5173. Signing in over plain HTTP needs `AUTH_COOKIE_SECURE=false` on the backend.
 
-## Scenario model
-
-Data sources are the fictional inputs in data/demo.json (hourly profiles, baseline flows, thresholds, transit seats and travel options). Model assumptions:
-
-- Each hourly flow = zone baseline × hourly profile × day factor × weather factor × (1 + event uplift). Each factor is represented as a percent and final values are rounded to the nearest positive integer.
-- Estimated transit passenger demand is 45% of modeled visitors (rounded up).
-- Each additional shuttle departure adds 45 seats/hour; a remaining seat gap is max(0, estimated demand − seats). Extra departures needed = ceiling(maximum gap / 45).
-- Crowd utilization = modeled hourly flow / illustrative hourly planning threshold × 100. This is a **flow ratio, not occupancy or density**.
-- Peak time is the earliest maximum; hours above threshold include equality.
-- Journey comparison is a separate fictional example; it is not linked to the selected zone and contains no route geometry or current schedules.
-
-No real capacity assessment, predictive AI, safety analysis or optimization is claimed.
-
-## API
-
-| Method | Path | Purpose |
-|---|---|---|
-| GET | /health | Application and optional inference configuration status |
-| POST | /api/auth/register | Create account and session |
-| POST | /api/auth/login | Authenticate |
-| GET | /api/auth/me | Session identity |
-| POST | /api/auth/logout | Revoke session |
-| GET | /api/demo-data | Authenticated synthetic inputs |
-| POST | /api/mobility-crowd/plan | Authenticated scenario calculation |
-| POST | /api/chat | Authenticated module assistant |
-
-Planner accepts `zone`: station/village/slopes; `day`: weekday/weekend/holiday; `weather`: normal/snow/mild; integer `event`: 0–100; integer `extra`: 0–10; `priority`: time/cost/carbon. Chat accepts domain mobility or crowd only, and language en or sv. API docs are available on localhost at http://localhost:8000/docs.
-
-## Login and account storage
-
-- Unique case-insensitive ASCII login ID (3–40 letters, digits, dots, underscores or hyphens).
-- Salted scrypt password hashes; no plaintext passwords.
-- SQLite database `runtime-data/auth.sqlite3` or Docker volume `auth-data`; not included in Git.
-- Random eight-hour HttpOnly SameSite=Strict cookie, only token hash stored, revocable logout. Set AUTH_COOKIE_SECURE=true for HTTPS hosting.
-- Basic per-peer login rate limiting and browser origin checks. Set exact trusted origins and disable new registration with AUTH_ALLOW_REGISTRATION=false as appropriate.
-- This is prototype authentication; no account recovery, email verification, roles, MFA, production audit or penetration testing. Use HTTPS and a trusted production gateway, stronger per-user rate limits, privacy policy, recovery and retention controls before public use. Never put secrets into frontend environment settings. Deleting the volume deletes account data.
-
-## Berget AI scaffold
-
-Demo mode is default. The optional server-only OpenAI-compatible inference scaffold is not a verified live integration. Obtain provider credentials and verify the actual HTTPS API base and model in Berget documentation. Configure AI_MODE=berget, BERGET_API_BASE_URL, BERGET_MODEL, BERGET_API_KEY and INTERNAL_GATEWAY_TOKEN only on the backend, alongside a trusted authenticated gateway injecting the server-only header and rate/cost limiting. The included nginx deliberately strips the internal header; live inference remains blocked unless an appropriately configured trusted gateway is deployed. The assistant must not invent live information or be used for operational crowd safety. No secrets are supplied.
-
-## GitHub and hosting
-
-Create a new private repository, suggested name `smart-are-mobility-crowd`:
+## Check your changes
 
 ```bash
-git init
-git add .
-git commit -m "Smart Åre Mobility & Crowd v1.0"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/smart-are-mobility-crowd.git
-git push -u origin main
+ruff check . && ruff format --check . && pytest
+cd frontend && npm run lint && npm test && npm run build
 ```
 
-The existing Actions workflow tests both builds and backend. GitHub Pages cannot host the login backend or database. It is disabled unless repository variable ENABLE_PAGES_DEMO=true is set. That optional static build intentionally bypasses authentication and only runs synthetic data. For real accounts, deploy Docker on an HTTPS-capable host with persistent storage, exact allowed origins, Secure cookies, restricted backend access, and backups. No actual GitHub upload or hosted deployment has been performed.
+`ruff format .` and `npm run format` fix the formatting. The scripts in `e2e` click through the running app. They need `pip install playwright` and `playwright install chromium`.
 
-## Test
+## Project layout
 
-```bash
-python -m pytest -q
-cd frontend
-npm test
-npm run build
-VITE_PUBLIC_DEMO=true npm run build
+```text
+backend/
+  main.py          API routes
+  auth.py          accounts and sessions
+  assistant.py     topic and tips for the chat
+  berget.py        calls Berget AI
+  peakpilot/       the forecast: lifts, crowds, lunch and wind
+  tests/
+frontend/src/
+  App.jsx          the page
+  useScenario.js   loads the data
+  components/
+data/              lift catalogue, demo numbers, saved lift status
+docs/              how it works
+e2e/               browser checks
 ```
 
-See docs/ARCHITECTURE.md and docs/TEST-RESULTS.md. Optional Playwright smoke tests require a Chromium executable. All test users are fictional. Do not enter real private data.
+## Berget AI
+
+The page has a question box that is switched off. Run the frontend with `VITE_QUESTIONS=on` to show it, together with sign in. It answers from the numbers on the page, and for signed in users it can use Berget AI instead. Set `AI_MODE=berget` and the other values in [.env.example](.env.example).
+
+The backend only accepts these calls through a gateway that adds the header `X-Internal-Gateway-Token`. The included nginx removes that header, so you need your own gateway in front. We have only tested this with a fake reply.
+
+## Before real use
+
+- Replace the made-up numbers with real counts, such as lift pass scans and restaurant sales.
+- Add HTTPS, password recovery and a privacy policy.
+
+## Team
+
+Deepika Bhambhani, Vijay and Kshyatisekhar Panda.
