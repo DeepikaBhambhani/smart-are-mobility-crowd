@@ -45,7 +45,7 @@ def health():
 
 @app.get("/api/demo-data", dependencies=[Depends(auth.require_user)])
 def dataset():
-    return json.loads((Path(__file__).resolve().parents[1] / "data/demo.json").read_text())
+    return json.loads((Path(__file__).resolve().parents[1] / "data/demo.json").read_text(encoding="utf-8"))
 
 @app.post("/api/mobility-crowd/plan")
 def calculate(body: Scenario, request: Request, user: auth.User):

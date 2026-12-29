@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from typing import Literal
 from pydantic import BaseModel, Field
-DATA = json.loads((Path(__file__).resolve().parents[1] / "data/demo.json").read_text())
+DATA = json.loads((Path(__file__).resolve().parents[1] / "data/demo.json").read_text(encoding="utf-8"))
 
 class Scenario(BaseModel):
     zone: Literal["station","village","slopes"] = "station"

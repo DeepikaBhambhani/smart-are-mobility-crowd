@@ -21,7 +21,9 @@ def test_health(monkeypatch):
     assert client.get("/health").json()["mode"] == "demo"
 
 def test_dataset():
-    assert len(client.get("/api/demo-data").json()["zones"]) == 3
+    zones = client.get("/api/demo-data").json()["zones"]
+    assert len(zones) == 3
+    assert zones[0]["en"] == "Åre station area"
 
 def test_bilingual_routing(monkeypatch):
     monkeypatch.setenv("AI_MODE","demo")

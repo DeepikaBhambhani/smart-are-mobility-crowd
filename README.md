@@ -11,7 +11,13 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Open http://localhost:8080, select **Create an account**, choose a unique login ID and a new password of at least 12 characters. Use EN/SV to change the language. Docker stores accounts in a persistent named volume, so users can return after restarts.
+Open http://localhost:8080. The app opens straight away, with no account needed. Use the language button to switch between English and Swedish. Signing in is optional and adds the server calculation and the chat endpoint. Docker stores accounts in a persistent named volume, so users can return after restarts.
+
+### First screen
+
+The first screen answers one question: when is it busy, and when should I go instead? Pick visitor, resident or business to get advice for that role. The day is drawn as a ridge, with crowd levels marked like piste signs: calm (under 75% of the planning limit), busy, and packed (at or over the limit).
+
+`frontend/src/forecast.js` shapes the sample scenario like the planned `GET /api/forecast` response, and `frontend/src/advice.js` turns that into advice. When the prediction engine is ready, replace `sampleForecast` with a call to it.
 
 ### Two modules
 
