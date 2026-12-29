@@ -2,6 +2,14 @@
 
 A standalone, bilingual prototype focused exclusively on two modules: Smart Mobility and Crowd Planning. Independent demonstration, not an official municipal or transport service. The earlier five-module project is not part of this package.
 
+## Team
+
+| Who | What they built |
+|---|---|
+| [Deepika Bhambhani](https://github.com/DeepikaBhambhani) | The original Smart Åre app: design, mobility and crowd modules, scenario model, backend and accounts |
+| [Vijay](https://github.com/Vijaykumaruba) | PeakPilot: SkiStar lift data, wind and lift closure model, lunch and staffing plans (`peakpilot-for-are/`) |
+| [Kshyatisekhar Panda](https://github.com/kshyatisekhar-panda) | "When to go" advice for visitors, residents and businesses, opening without login, frontend structure |
+
 ## Start quickly
 
 Install Docker with Compose. From this directory:
