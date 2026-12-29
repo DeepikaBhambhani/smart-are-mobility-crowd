@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { request } from './api.js';
 
+// The server asks SkiStar at most every 10 minutes.
+const LIVE_EVERY = 10 * 60 * 1000;
 const START = { weather: 'normal', event: 0, estimates: {} };
 
 // Loads everything the pages show, and loads the scenario again when a choice changes.
@@ -26,9 +28,13 @@ export function useScenario() {
       .then(setForecast)
       .catch(() => setForecast({ days: [] }));
     // SkiStar decides which lifts run, so today's status always comes from them.
-    request('/api/live?refresh=true')
-      .then(setLive)
-      .catch(() => setLive({}));
+    const loadLive = () =>
+      request('/api/live?refresh=true')
+        .then(setLive)
+        .catch(() => setLive(last => last ?? {}));
+    loadLive();
+    const timer = setInterval(loadLive, LIVE_EVERY);
+    return () => clearInterval(timer);
   }, []);
   useEffect(() => {
     request('/api/week')

@@ -1,4 +1,4 @@
-export default function Lifts({ t, scenario, real, live, config }) {
+export default function Lifts({ t, scenario, date, real, live, config, isToday }) {
   const { lifts_open: open, lifts_expected: expected } = scenario.all;
   const stopped = real ? t('Stopped', 'Står still') : t('May stop', 'Kan stå still');
   const states = {
@@ -10,12 +10,20 @@ export default function Lifts({ t, scenario, real, live, config }) {
     outside_hours: t('Closed at lunch', 'Stängd vid lunch'),
   };
   const limits = config.wind_stop_ms;
+  // On other days the list is a forecast, so say what is stopped right now as well.
+  const stoppedNow =
+    !isToday && live?.date === config.today
+      ? scenario.areas.flatMap(a => a.lifts).filter(l => live.closed.includes(l.lift_id))
+      : [];
   return (
     <details className="panel lifts" id="lifts">
       <summary>
         {real
           ? t(`Lifts today: ${open} of ${expected} open`, `Liftar i dag: ${open} av ${expected} öppna`)
-          : t(`Lifts: ${open} of ${expected} should run`, `Liftar: ${open} av ${expected} väntas gå`)}
+          : t(
+              `Lifts on ${date}: ${open} of ${expected} should run`,
+              `Liftar ${date}: ${open} av ${expected} väntas gå`,
+            )}
       </summary>
       <p className="muted">
         {real
@@ -28,6 +36,14 @@ export default function Lifts({ t, scenario, real, live, config }) {
               `SkiStar bestämmer vilka liftar som går. Det här är vår uppskattning utifrån vinden: stolliftar kan stå still när byvinden vid liften når ${limits.chairlift} m/s, gondoler vid ${limits.gondola} och släpliftar vid ${limits.t_bar}.`,
             )}
       </p>
+      {stoppedNow.length > 0 && (
+        <p className="result">
+          {t(
+            `Stopped today, says SkiStar at ${live.fetched_at.slice(11, 16)}: ${stoppedNow.map(l => l.name).join(', ')}. The list below is our forecast for ${date}.`,
+            `Står still i dag enligt SkiStar klockan ${live.fetched_at.slice(11, 16)}: ${stoppedNow.map(l => l.name).join(', ')}. Listan nedan är vår prognos för ${date}.`,
+          )}
+        </p>
+      )}
       <div className="lift-areas">
         {scenario.areas.map(area => (
           <div key={area.key}>

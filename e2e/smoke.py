@@ -35,6 +35,7 @@ with sync_playwright() as p:
     page.get_by_role("heading", name="Last bus back").wait_for()
     page.get_by_role("link", name="Lifts").click()
     page.get_by_text("SkiStar decides which lifts run").wait_for()
+    page.locator("#lifts summary").get_by_text("Lifts on ").wait_for()
     page.get_by_role("link", name="How we count").click()
     page.get_by_role("button", name="1 Mar to 7 Mar").click()
     page.get_by_text("Based on: winter break in Stockholm").wait_for()

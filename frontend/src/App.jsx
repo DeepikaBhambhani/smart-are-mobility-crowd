@@ -77,7 +77,7 @@ export default function App() {
     new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(
       new Date(`${scenario.date}T12:00`),
     );
-  const shared = { ...data, t, fmt, lang, role, zone, zoneName };
+  const shared = { ...data, t, fmt, lang, role, zone, zoneName, date };
 
   return (
     <>
