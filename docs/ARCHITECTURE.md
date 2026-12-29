@@ -12,7 +12,7 @@ flowchart LR
 ```
 
 - `backend/peakpilot/lifts` reads SkiStar and works out which lifts run in a given wind.
-- `backend/peakpilot/mobility.py` works out visitors and shuttle seats per hour.
+- `backend/peakpilot/mobility.py` works out how busy each hour is and the shuttle seats needed.
 - `backend/peakpilot/demand.py` works out lunch guests, food and staff.
 - `backend/peakpilot/scenario.py` puts these together into one answer for a date.
 - `frontend/src` shows the answer. All text lives here, in English and Swedish.

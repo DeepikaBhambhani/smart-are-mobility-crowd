@@ -18,10 +18,10 @@ Pick a date, a wind speed or a lift to stop, and every page updates. The button 
 ## What is real
 
 - **Real:** the 48 lifts, their opening hours and season dates, and the lift status, all from SkiStar's public pages.
-- **Made up:** visitor numbers, area limits, seats, travel times and prices, and the restaurants.
+- **Made up:** seats, travel times and prices, and the restaurants.
 - **Guessed:** how lifts react to wind and how guests move when lifts stop. You can change the lunch guesses on the page.
 
-The limits are not safety limits.
+How busy it gets is an estimate, not a count. 100% is the busiest hour of a normal weekend day, and holidays, weather, events and stopped lifts move it up or down. The base numbers behind it are made up, so replace them when real counts are available, such as lift pass scans.
 
 ## Run it
 

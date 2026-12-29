@@ -32,6 +32,15 @@ class PortedPlannerTest(unittest.TestCase):
         self.assertEqual(mobility.plan([], "weekend", priority="carbon")["routes"][0]["id"], "walk")
 
 
+class BusyIndexTest(unittest.TestCase):
+    def test_100_is_the_busiest_hour_of_a_normal_weekend_day(self):
+        for z in mobility.plan([], "weekend")["zones"]:
+            self.assertEqual(max(h["index"] for h in z["hours"]), 100)
+            self.assertTrue(all(h["index"] == h["normal_index"] for h in z["hours"]))
+        holiday = mobility.plan([], "holiday")["zones"][0]
+        self.assertEqual(max(h["index"] for h in holiday["hours"]), 130)
+
+
 class LiftLinkTest(unittest.TestCase):
     def test_no_disruption_leaves_flows_unchanged(self):
         for z in zones(app.build_scenario(WEEKDAY, gust_ms=5)).values():

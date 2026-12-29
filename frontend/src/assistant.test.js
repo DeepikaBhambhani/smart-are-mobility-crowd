@@ -11,7 +11,7 @@ const context = {
     venues: [closed, steady], all: { lifts_open: 40, lifts_expected: 41 },
     areas: [{ lifts: [{ name: 'Gondolen', reason: 'wind' }, { name: 'Bergbanan', reason: '' }] }],
   },
-  zone: { capacity: 480, max_gap: 54, extra_needed: 2, hours: [['08:00', 264], ['10:00', 520]].map(([hour, visitors]) => ({ hour, visitors })) },
+  zone: { max_gap: 54, extra_needed: 2, hours: [['08:00', 66], ['10:00', 130]].map(([hour, index]) => ({ hour, index })) },
   zoneName: 'Åre station area', page: 'crowd',
 };
 
@@ -19,7 +19,7 @@ test('answers from the numbers on the page', () => {
   assert.match(reply('Are there enough seats?', context), /54 seats short.*2 more departures/);
   assert.equal(reply('Which lifts are stopped?', context), '40 of 41 lifts are running. Stopped: Gondolen.');
   assert.match(reply('Staff for lunch?', context), /^High zone restaurant: No lifts run here/);
-  assert.equal(reply('När är det lugnt?', { ...context, lang: 'sv' }), 'Åre station area: Fullt klockan 10:00. Kom klockan 08:00.');
+  assert.equal(reply('När är det lugnt?', { ...context, lang: 'sv' }), 'Åre station area: Väldigt mycket folk klockan 10:00. Kom klockan 08:00.');
 });
 
 test('an unclear question gets the answer for the open page', () => {

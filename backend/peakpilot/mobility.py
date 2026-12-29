@@ -51,6 +51,9 @@ def plan_zone(zone: dict, day: str, weather: str, event: int, extra: int, lift_f
             "hour": hour,
             "visitors": visitors,
             "normal_visitors": normal,
+            # 100 is the busiest hour of a normal weekend day.
+            "index": _round_half_up(visitors * 100, zone["base"]),
+            "normal_index": profile,
             "demand": demand,
             "seats": seats,
             "gap": max(0, demand - seats),

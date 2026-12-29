@@ -122,7 +122,7 @@ export default function App() {
             {scenario && <p className="eyebrow">{`${zoneName} · ${date}`}</p>}
             <h1>{pages[page][1]}</h1>
             <p className="intro">{pages[page][2]}</p>
-            <p className="muted source">{t('The lifts are real, from SkiStar. Visitor, restaurant and travel numbers are made up for this demo.', 'Liftarna är verkliga och kommer från SkiStar. Siffrorna för besökare, restauranger och resor är påhittade för demon.')}</p>
+            <p className="muted source">{t('The lifts are real, from SkiStar. How busy it gets is our estimate, not a count of people. Restaurant and travel numbers are made up for this demo.', 'Liftarna är verkliga och kommer från SkiStar. Hur mycket folk det blir är vår uppskattning, inte en räkning. Siffrorna för restauranger och resor är påhittade för demon.')}</p>
           </div>
           {notice && <div className="notice" role="status">{notice}</div>}
           {failed && <div className="notice" role="alert">{t('Cannot reach the server. The numbers may be out of date.', 'Servern svarar inte. Siffrorna kan vara gamla.')}</div>}

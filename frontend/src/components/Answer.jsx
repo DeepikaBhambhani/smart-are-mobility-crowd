@@ -1,6 +1,6 @@
 import React from 'react';
 import { ROLES, advise, liftAdvice } from '../advice.js';
-import { toForecast } from '../forecast.js';
+import { comparison, toForecast } from '../forecast.js';
 
 export default function Answer({ t, lang, page, inputs, scenario, zone, role, setRole, onTravel }) {
   const stopped = scenario.mobility.capacity_running < 0.5;
@@ -25,6 +25,7 @@ export default function Answer({ t, lang, page, inputs, scenario, zone, role, se
       <h3>{t('Crowd forecast', 'Besöksprognos')}</h3>
       <div aria-live="polite">
         <h2>{headline}</h2>
+        <p>{comparison(toForecast(zone), lang)}</p>
         <p className="intro">{action}</p>
         {stopped && !atSlopes && <p className="result">{lifts.headline}. {lifts.action}.</p>}
       </div>

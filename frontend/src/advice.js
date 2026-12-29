@@ -4,25 +4,25 @@ export const ROLES = ['visitor', 'resident', 'business'];
 const nextHour = hour => `${String(Number(hour.slice(0, 2)) + 1).padStart(2, '0')}:00`;
 
 export function peakHours(forecast) {
-  return forecast.hours.filter(h => h.visitors === forecast.peak.visitors).map(h => h.hour);
+  return forecast.hours.filter(h => h.index === forecast.peak.index).map(h => h.hour);
 }
 
 // The calmest hour between the first and last peak, for people who cannot go early.
-// Never suggests an hour that is packed as well.
+// Never suggests an hour that is very busy as well.
 export function lullHour(forecast) {
   const peaks = peakHours(forecast);
   const between = forecast.hours.filter(h => h.hour > peaks[0] && h.hour < peaks.at(-1));
   if (!between.length) return null;
-  const lull = between.reduce((a, b) => (b.visitors < a.visitors ? b : a));
-  return lull.level !== 'high' && lull.visitors < forecast.peak.visitors ? lull.hour : null;
+  const lull = between.reduce((a, b) => (b.index < a.index ? b : a));
+  return lull.level !== 'high' && lull.index < forecast.peak.index ? lull.hour : null;
 }
 
 // Runs of hours at 85% of the peak or more, as [start, end] times.
 export function busyWindows(forecast) {
   const windows = [];
   let open = false;
-  for (const { hour, visitors } of forecast.hours) {
-    const busy = visitors >= forecast.peak.visitors * 0.85;
+  for (const { hour, index } of forecast.hours) {
+    const busy = index >= forecast.peak.index * 0.85;
     if (busy && open) windows.at(-1)[1] = nextHour(hour);
     else if (busy) windows.push([hour, nextHour(hour)]);
     open = busy;
@@ -54,14 +54,14 @@ export function advise(forecast, role, lang = 'en') {
   const and = sv ? ' och ' : ' and ';
   const peaks = peakHours(forecast).join(and);
   const level = forecast.hours.find(h => h.hour === forecast.peak.hour).level;
-  const morePacked = forecast.hours.filter(h => h.level === 'high').length > peakHours(forecast).length;
+  const moreVeryBusy = forecast.hours.filter(h => h.level === 'high').length > peakHours(forecast).length;
   const quiet = forecast.quietest.hour;
   const lull = lullHour(forecast);
   const windows = busyWindows(forecast).map(([a, b]) => (sv ? `${a} till ${b}` : `${a} to ${b}`)).join(and);
   const headline = {
-    high: morePacked
+    high: moreVeryBusy
       ? (sv ? `Mest folk klockan ${peaks}` : `Busiest at ${peaks}`)
-      : (sv ? `Fullt klockan ${peaks}` : `Packed at ${peaks}`),
+      : (sv ? `Väldigt mycket folk klockan ${peaks}` : `Very busy at ${peaks}`),
     medium: sv ? `Mycket folk klockan ${peaks}` : `Busy at ${peaks}`,
     low: sv ? 'Lugnt hela dagen' : 'Calm all day',
   }[level];

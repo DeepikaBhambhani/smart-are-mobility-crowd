@@ -10,3 +10,4 @@ details.panel>summary{cursor:pointer;font-size:18px;font-weight:750}details[open
 @media(max-width:520px){nav button{font-size:13px;padding:10px 8px}nav button span{display:none}}
 .section-heading{margin:32px 0 14px}.section-heading h2{margin:0 0 4px}.section-heading p{margin:0}
 .module-heading .source{margin:0 0 18px}.role-row{align-items:center;margin-bottom:18px}.answer h3{font-size:14px;color:#425b50;margin:0 0 4px}.answer .result{margin:0 0 12px}.travel{margin-top:14px}.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}.quick-grid .field{min-width:0}.more{margin-top:16px}.more>summary{cursor:pointer;font-size:14px;font-weight:700;color:#22634e}.more[open]>summary{margin-bottom:14px}@media(max-width:520px){.quick-grid{gap:10px}}
+.legend-high{background:#b46b33}
