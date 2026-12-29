@@ -1,6 +1,6 @@
 # Smart Åre — Mobility & Crowd v1.0
 
-A standalone, bilingual prototype focused exclusively on two modules: Smart Mobility and Crowd Planning. Independent demonstration, not an official municipal or transport service. The earlier five-module project is not part of this package.
+A standalone, bilingual prototype with two modules: Smart Mobility for visitors, and PeakPilot high-season planning for businesses and the municipality. Independent demonstration, not an official municipal or transport service. The earlier five-module project is not part of this package.
 
 ## Start quickly
 
@@ -18,21 +18,21 @@ Open http://localhost:8080, select **Create an account**, choose a unique login 
 | Module | Functions |
 |---|---|
 | Smart Mobility | Shared area/day/weather/event scenario, hourly transport demand vs seats, peak seat gap, hypothetical additional shuttle departures, sortable fictional journey options by time, cost and emissions. |
-| Crowd Planning | Shared area/day/weather/event scenario, hourly modeled visitor flow, illustrative threshold comparison, peak time, hours at or above the threshold, scenario insights. |
+| PeakPilot (business, municipality) | Lift-status scenario by date, summit wind and closed lifts; lunch forecast with preparation and staffing advice per venue; hourly visitor flow and shuttle-seat gap per zone; editable assumptions. A business sees its own venues, the municipality all of them. |
 
 Every number is synthetic. The labels refer to generic areas around Åre, not validated route or venue locations. The thresholds are illustrative planning parameters, **not operational crowd capacity, safety limits, emergency guidance or actual forecasts**. No real-time sensors, driver tracking, public transport APIs, bookings or alerts are integrated. The planning assistant is rule-based by default.
 
 ## Roles and PeakPilot
 
-Every account has one of three roles. The server enforces them; the frontend does not use them yet.
+Every account has one of three roles. The server enforces them, and the frontend shows each role its own pages.
 
 | Role | Gets | How an account gets it |
 |---|---|---|
-| visitor | Smart Mobility and Crowd Planning | Self-registration always gives this role |
-| business | PeakPilot for the venues linked to the account, and the zones those venues are in | Assigned on the server |
-| municipality | PeakPilot for every venue and zone, and fetching a new lift status | Assigned on the server |
+| visitor | Smart Mobility | Self-registration always gives this role |
+| business | "My venues": PeakPilot for the venues linked to the account and the zones those venues are in; Smart Mobility | Assigned on the server |
+| municipality | "Destination overview": PeakPilot for every venue and zone, and fetching a new lift status; Smart Mobility | Assigned on the server |
 
-PeakPilot is the lift-status, lunch-demand and visitor-flow engine in `peakpilot/`, described in [docs/PEAKPILOT.md](docs/PEAKPILOT.md). It is available through the API below; the React frontend does not show it yet. The zone planner behind Smart Mobility and Crowd Planning now runs PeakPilot's calculation, so both give the same numbers when no lift is disrupted.
+PeakPilot is the lift-status, lunch-demand and visitor-flow engine in `peakpilot/`, described in [docs/PEAKPILOT.md](docs/PEAKPILOT.md). It replaces the earlier Crowd Planning module. The zone planner behind Smart Mobility runs PeakPilot's calculation, so both give the same numbers when no lift is disrupted, and Smart Mobility can scale a zone's flow by the latest Skistar lift status.
 
 To try the elevated roles, set `SEED_DEMO_ACCOUNTS=true` and a `DEMO_ACCOUNT_PASSWORD` of your own (at least 12 characters) in `.env`. At startup the backend then creates three fictional accounts with that password: `demo-municipality`, `demo-village-restaurant` (one venue) and `demo-mountain-group` (two venues). Accounts that already exist are not changed. There is no subscription or payment flow: linking an account to venues is done on the server with `backend.auth.set_role`.
 
@@ -83,12 +83,13 @@ No real capacity assessment, predictive AI, safety analysis or optimization is c
 | POST | /api/auth/logout | Revoke session |
 | GET | /api/demo-data | Authenticated synthetic inputs |
 | POST | /api/mobility-crowd/plan | Authenticated scenario calculation |
+| GET | /api/mobility-crowd/lift-effect | Authenticated: how the latest Skistar lift status scales each zone's flow |
 | POST | /api/chat | Authenticated module assistant |
 | GET | /api/peakpilot/config | Business or municipality: season, assumptions and the venues the account may see |
 | POST | /api/peakpilot/scenario | Business or municipality: lift status, lunch forecast and zone flow for a date, summit gust and closed lifts |
 | POST | /api/peakpilot/live | Business or municipality: latest Skistar lift status; only the municipality may fetch a new one |
 
-Planner accepts `zone`: station/village/slopes; `day`: weekday/weekend/holiday; `weather`: normal/snow/mild; integer `event`: 0–100; integer `extra`: 0–10; `priority`: time/cost/carbon. Chat accepts domain mobility or crowd only, and language en or sv. API docs are available on localhost at http://localhost:8000/docs.
+Planner accepts `zone`: station/village/slopes; `day`: weekday/weekend/holiday; `weather`: normal/snow/mild; integer `event`: 0–100; integer `extra`: 0–10; `priority`: time/cost/carbon; `lifts`: normal/today, where today applies the latest Skistar lift status. Chat accepts domain mobility or crowd only, and language en or sv. API docs are available on localhost at http://localhost:8000/docs.
 
 The PeakPilot scenario accepts `date` (YYYY-MM-DD within the winter season), `gust` (0–50 m/s), `closed` (lift ids), `weather`, `event`, `extra`, `priority` as above, and optional `assumptions`. A business account receives only its own venues, totals for those venues, and the zones they are in; lift status by area is returned to both roles. `/api/auth/me`, login and registration now also return `role` and `venues`.
 

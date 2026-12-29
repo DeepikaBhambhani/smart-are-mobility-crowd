@@ -44,6 +44,33 @@ def rank_routes(priority: str) -> list[dict]:
     return sorted(load_data()["routes"], key=lambda r: r[PRIORITY_KEYS[priority]])
 
 
+def lift_share(lifts: list[LiftStatus]) -> float:
+    """Share of the scheduled lift capacity in LIFT_AREAS that is running (1 when none is scheduled)."""
+    share = lift_capacity(lifts, LIFT_AREAS)[2]
+    return 1.0 if share is None else share
+
+
+def zone_factor(zone_id: str, share: float, a: DemandAssumptions) -> float:
+    """Multiplier on a zone's visitor flow for the given running lift share."""
+    link = ZONE_LINK[zone_id]
+    if link == "slope":
+        return share
+    if link == "village":
+        return 1 + a.village_uplift * (1 - share)
+    return 1.0
+
+
+def lift_factors(lifts: list[LiftStatus], assumptions: DemandAssumptions | None = None) -> dict:
+    """The running lift share and the resulting flow multiplier for every zone."""
+    a = assumptions or DemandAssumptions()
+    share = lift_share(lifts)
+    return {
+        "share": share,
+        "areas": [AREAS[k] for k in LIFT_AREAS],
+        "factors": {z["id"]: zone_factor(z["id"], share, a) for z in load_data()["zones"]},
+    }
+
+
 def plan_zone(zone: dict, day: str, weather: str, event: int, extra: int, lift_factor: float = 1.0) -> dict:
     """Hourly flow, seat demand and seat gap for one zone. With lift_factor 1 this reproduces the
     original planner exactly (same integer arithmetic)."""
@@ -69,6 +96,7 @@ def plan_zone(zone: dict, day: str, weather: str, event: int, extra: int, lift_f
     return {
         "zone": zone["id"],
         "name": zone["en"],
+        "name_sv": zone["sv"],
         "capacity": zone["capacity"],
         "seats": seats,
         "peak": max(hours, key=lambda h: h["visitors"]),
@@ -92,26 +120,26 @@ def plan(
     """Visitor flow and shuttle seats for every zone, for the given lift status."""
     a = assumptions or DemandAssumptions()
     data = load_data()
-    share = lift_capacity(lifts, LIFT_AREAS)[2]
-    share = 1.0 if share is None else share
+    share = lift_share(lifts)
     areas = " and ".join(AREAS[k] for k in LIFT_AREAS)
     zones = []
     for zone in data["zones"]:
         link = ZONE_LINK[zone["id"]]
+        factor = zone_factor(zone["id"], share, a)
         if link == "slope":
-            factor = share
             why = f"Follows lift capacity in {areas}: {share:.0%} is running."
         elif link == "village":
-            factor = 1 + a.village_uplift * (1 - share)
             why = (
                 f"Gains visitors as lift capacity in {areas} is lost: {1 - share:.0%} is down."
                 if share < 1
                 else f"Gains visitors when lift capacity in {areas} is lost: none is down."
             )
         else:
-            factor = 1.0
             why = "Not linked to lift status."
-        zones.append({**plan_zone(zone, day, weather, event, extra, factor), "lift_link": why})
+        zones.append({
+            **plan_zone(zone, day, weather, event, extra, factor),
+            "lift_link": why, "link": link, "lift_share": share, "lift_areas": [AREAS[k] for k in LIFT_AREAS],
+        })
     return {
         "day": day,
         "weather": weather,

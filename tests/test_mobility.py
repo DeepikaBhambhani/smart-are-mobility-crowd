@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from peakpilot import app, mobility
+from peakpilot import mobility, scenario
 
 WEEKDAY = date(2027, 3, 16)  # Tuesday in a regular week, high zone open
 
@@ -34,23 +34,30 @@ class PortedPlannerTest(unittest.TestCase):
 
 class LiftLinkTest(unittest.TestCase):
     def test_no_disruption_leaves_flows_unchanged(self):
-        for z in zones(app.build_scenario(WEEKDAY, gust_ms=5)).values():
+        for z in zones(scenario.build_scenario(WEEKDAY, gust_ms=5)).values():
             self.assertEqual(z["peak"]["visitors"], z["normal_peak_visitors"])
 
     def test_lift_closures_move_visitors_from_slopes_to_village(self):
-        z = zones(app.build_scenario(WEEKDAY, gust_ms=30))
+        z = zones(scenario.build_scenario(WEEKDAY, gust_ms=30))
         self.assertEqual((z["slopes"]["normal_peak_visitors"], z["slopes"]["peak"]["visitors"]), (576, 188))
         self.assertEqual((z["village"]["normal_peak_visitors"], z["village"]["peak"]["visitors"]), (488, 734))
         self.assertEqual((z["village"]["max_gap"], z["village"]["extra_needed"]), (91, 3))
         self.assertEqual(z["station"]["peak"]["visitors"], z["station"]["normal_peak_visitors"])
 
-    def test_calendar_sets_day_type_and_query_is_validated(self):
-        sportlov = app.scenario_from_query({"date": "2027-02-16", "weather": "snow", "event": "20", "extra": "2"})
+    def test_calendar_sets_day_type_and_extra_departures_add_seats(self):
+        sportlov = scenario.build_scenario(date(2027, 2, 16), 0, weather="snow", event=20, extra=2)
         self.assertEqual(sportlov["mobility"]["day"], "holiday")
         self.assertEqual(zones(sportlov)["station"]["seats"], 270)
-        for bad in ({"weather": "hot"}, {"event": "101"}, {"extra": "1.5"}, {"priority": "x"}):
-            with self.assertRaises(ValueError):
-                app.scenario_from_query({"date": "2027-03-16", **bad})
+
+    def test_lift_factors_match_the_zone_flows(self):
+        from peakpilot.lifts import synthetic
+        from datetime import datetime
+        lifts = synthetic.simulate(list(scenario._catalog()), datetime.combine(WEEKDAY, scenario.LUNCH), 30, ()).lifts
+        effect = mobility.lift_factors(lifts)
+        self.assertEqual(effect["factors"]["station"], 1.0)
+        self.assertLess(effect["factors"]["slopes"], 1)
+        self.assertGreater(effect["factors"]["village"], 1)
+        self.assertEqual(effect["factors"]["slopes"], effect["share"])
 
 
 if __name__ == "__main__":

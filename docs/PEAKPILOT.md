@@ -6,21 +6,12 @@ lunch demand shifts between slope-side and village venues when ski lifts stop, t
 preparation and staffing advice, and estimates hourly visitor flow and shuttle-seat demand per zone.
 
 The Python package is in [peakpilot](../peakpilot). The FastAPI backend exposes it under
-`/api/peakpilot` (see the main [README](../README.md)); the React frontend does not show it yet.
+`/api/peakpilot` (see the main [README](../README.md)), and the React frontend shows it to business
+and municipality accounts as "My venues" and "Destination overview".
 
-## Standalone dashboard
+## Command line
 
-Until the React views exist, the original dashboard still runs on its own. It needs Python 3.10 or
-later and nothing installed, and it has no login, so only run it locally. From the repository root:
-
-```
-python -m peakpilot --port 8001
-```
-
-Open http://127.0.0.1:8001, pick a date, then set the summit wind or select lifts to close. The
-port is given because the default, 8000, is the one the FastAPI backend uses.
-
-Other commands:
+Nothing needs installing for these; run them from the repository root.
 
 | Command | What it does |
 | --- | --- |
@@ -79,7 +70,7 @@ is not used.
   The snapshot JSON is the format an operator feed would deliver.
 - [peakpilot/demand.py](../peakpilot/demand.py): the rule-based lunch-demand model.
 - [peakpilot/mobility.py](../peakpilot/mobility.py): the visitor-flow and shuttle-seat model.
-- [peakpilot/app.py](../peakpilot/app.py) and [peakpilot/web](../peakpilot/web): scenario assembly,
-  plus the standalone server and dashboard.
+- [peakpilot/scenario.py](../peakpilot/scenario.py): scenario assembly for a date, wind and closures.
+- [frontend/src/PeakPilot.jsx](../frontend/src/PeakPilot.jsx): the business and municipality views.
 - [backend/peakpilot_api.py](../backend/peakpilot_api.py): the authenticated, role-scoped API.
 - [tests](../tests): PeakPilot's tests. `tests/fixtures` holds excerpts of Skistar's page HTML.

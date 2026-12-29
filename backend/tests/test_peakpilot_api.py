@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from backend.main import app
 from backend import auth, peakpilot_api
 from backend.planner import Scenario, plan
-from peakpilot import app as engine, demand
+from peakpilot import scenario as engine, demand
 
 PASSWORD = "fictitious-demo-accounts-password"
 STORM = {"date": "2027-03-16", "gust": 30}
@@ -122,3 +122,24 @@ def test_zone_planner_shares_the_peakpilot_calculation():
     for zone in calm["mobility"]["zones"]:
         mine = plan(Scenario(zone=zone["zone"], day="weekday", weather="snow", event=20, extra=1))
         assert mine["hours"] == zone["hours"] and mine["max_gap"] == zone["max_gap"]
+
+def test_visitor_planner_can_apply_the_latest_lift_status(client, monkeypatch):
+    assert client.post("/api/auth/register", json={"username": "a-visitor", "password": PASSWORD}).status_code == 201
+    effect = {"fetched_at": "2027-03-16T09:00:00+01:00", "date": "2027-03-16", "share": 0.5,
+              "areas": ["Åre By", "Högzon"], "factors": {"station": 1.0, "village": 1.375, "slopes": 0.5}}
+    monkeypatch.setattr(engine, "today_lift_effect", lambda: effect)
+    normal = client.post("/api/mobility-crowd/plan", json={"zone": "slopes"}).json()
+    today = client.post("/api/mobility-crowd/plan", json={"zone": "slopes", "lifts": "today"}).json()
+    assert (normal["lifts"], normal["lift_factor"], today["lifts"], today["lift_factor"]) == ("normal", 1.0, "today", 0.5)
+    assert today["peak"]["visitors"] == int(normal["peak"]["visitors"] * 0.5 + 0.5)
+    assert today["normal_peak_visitors"] == normal["peak"]["visitors"]
+    assert client.get("/api/mobility-crowd/lift-effect").json() == effect
+    assert client.post("/api/mobility-crowd/plan", json={"lifts": "storm"}).status_code == 422
+    def unreachable(): raise OSError("private network detail")
+    monkeypatch.setattr(engine, "today_lift_effect", unreachable)
+    assert client.post("/api/mobility-crowd/plan", json={"lifts": "today"}).status_code == 502
+    assert client.post("/api/mobility-crowd/plan", json={}).status_code == 200
+    r = client.get("/api/mobility-crowd/lift-effect")
+    assert r.status_code == 502 and "private" not in r.text
+    client.cookies.clear()
+    assert client.get("/api/mobility-crowd/lift-effect").status_code == 401

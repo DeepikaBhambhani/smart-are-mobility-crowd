@@ -7,9 +7,7 @@ with sync_playwright() as p:
     page.goto("http://localhost:4173/")
     page.get_by_role("heading",name="Smart Mobility",exact=True).wait_for()
     page.get_by_label("Day type").select_option("holiday")
-    page.get_by_role("button",name="Crowd Planning").click()
-    page.get_by_role("heading",name="Crowd Planning").wait_for()
-    assert page.get_by_label("Day type").input_value()=="holiday"
     page.get_by_role("button",name="Change language").click()
-    page.get_by_role("heading",name="Besöksplanering").wait_for()
+    page.get_by_role("heading",name="Smart mobilitet",exact=True).wait_for()
+    assert page.get_by_label("Dagtyp").input_value()=="holiday"
     browser.close()

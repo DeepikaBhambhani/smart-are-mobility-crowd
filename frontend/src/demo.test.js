@@ -34,3 +34,12 @@ test('peak and hours consistent across zones',()=>{
   assert.ok(r.hours.every(h=>h.gap>=0));
  }
 });
+test('latest lift status scales the zone flow',()=>{
+ const factors={station:1,village:1.375,slopes:0.5};
+ const normal=plan({...defaults,zone:'slopes'});
+ const today=plan({...defaults,zone:'slopes',lifts:'today'},factors);
+ assert.equal(today.peak.visitors,Math.floor(normal.peak.visitors*0.5+0.5));
+ assert.equal(today.normal_peak_visitors,normal.peak.visitors);
+ assert.ok(plan({...defaults,zone:'village',lifts:'today'},factors).peak.visitors>plan({...defaults,zone:'village'}).peak.visitors);
+ assert.deepEqual(plan({...defaults,lifts:'today'}).hours,plan(defaults).hours);
+});

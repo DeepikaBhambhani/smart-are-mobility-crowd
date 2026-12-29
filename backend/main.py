@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 from . import berget, auth, peakpilot_api
+from peakpilot import scenario as engine
 from .planner import Scenario, plan
 from .agents import Domain, route, demo
 import hmac
@@ -57,7 +58,18 @@ def dataset():
 @app.post("/api/mobility-crowd/plan")
 def calculate(body: Scenario, request: Request, user: auth.User):
     auth.enforce_origin(request)
-    return plan(body)
+    try:
+        return plan(body)
+    except OSError:
+        raise HTTPException(502, "Lift status unavailable") from None
+
+@app.get("/api/mobility-crowd/lift-effect")
+def lift_effect(user: auth.User):
+    """How the latest Skistar lift status scales each zone's visitor flow."""
+    try:
+        return engine.today_lift_effect()
+    except OSError:
+        raise HTTPException(502, "Lift status unavailable") from None
 
 @app.post("/api/chat", response_model=ChatResponse)
 async def chat(body: ChatRequest, request: Request, user: auth.User):

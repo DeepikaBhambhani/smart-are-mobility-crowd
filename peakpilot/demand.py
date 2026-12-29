@@ -48,19 +48,26 @@ class Venue:
     max_covers: int
     catchment: tuple[str, ...]  # lift codes and/or area keys
     zone: str | None = None  # visitor-flow zone the venue sits in, if one is modelled
+    name_sv: str = ""
+    location_sv: str = ""
 
 
 VENUES = (
     Venue("summit", "High-zone restaurant", "slope", "High zone, reached by Kabinbanan or Gondolen",
-          120, 220, ("Å29", "H23"), "slopes"),
+          120, 220, ("Å29", "H23"), "slopes",
+          "Högzonsrestaurang", "Högzonen, nås med Kabinbanan eller Gondolen"),
     Venue("midmountain", "Mid-mountain restaurant", "slope", "Slopes above Åre village (VM8, VM6, Hummelliften)",
-          200, 320, ("Å22", "Å31", "Å32"), "slopes"),
+          200, 320, ("Å22", "Å31", "Å32"), "slopes",
+          "Mellanbergsrestaurang", "Backarna ovanför Åre by (VM8, VM6, Hummelliften)"),
     Venue("village", "Village restaurant", "village", "Åre village centre",
-          150, 210, ("areby", "hogzon"), "village"),
+          150, 210, ("areby", "hogzon"), "village",
+          "Byrestaurang", "Åre bycentrum"),
     Venue("bjornen", "Björnen family café", "slope", "Slope-side in Åre Björnen",
-          140, 200, ("bjornen",)),
+          140, 200, ("bjornen",), None,
+          "Familjekafé i Björnen", "Vid backen i Åre Björnen"),
     Venue("duved", "Duved village café", "village", "Duved village",
-          80, 120, ("duved",)),
+          80, 120, ("duved",), None,
+          "Bykafé i Duved", "Duved by"),
 )
 
 # School-holiday weeks of winter 2026/27 as (ISO year, ISO week). Sportlov falls in weeks 7–10
@@ -192,6 +199,11 @@ def _forecast(venue: Venue, lifts: list[LiftStatus], factor: float, a: DemandAss
         "name": venue.name,
         "kind": venue.kind,
         "location": venue.location,
+        "name_sv": venue.name_sv or venue.name,
+        "location_sv": venue.location_sv or venue.location,
+        # Share of the catchment's lift capacity that is running; None when none is scheduled.
+        "capacity_share": share,
+        "catchment_areas": [AREAS[c] for c in venue.catchment if c in AREAS],
         "normal_covers": normal,
         "predicted_covers": predicted,
         "unserved_covers": unserved,

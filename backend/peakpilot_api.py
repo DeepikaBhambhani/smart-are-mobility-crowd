@@ -7,7 +7,7 @@ import datetime as dt
 from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
-from peakpilot import app as engine, demand
+from peakpilot import scenario as engine, demand
 from . import auth
 
 router = APIRouter(prefix="/api/peakpilot", tags=["peakpilot"])
@@ -52,7 +52,8 @@ def config(user: Planner):
         **engine.config(),
         "role": user["role"],
         "venues": [
-            {"venue_id": v.venue_id, "name": v.name, "kind": v.kind, "location": v.location, "zone": v.zone}
+            {"venue_id": v.venue_id, "name": v.name, "name_sv": v.name_sv or v.name, "kind": v.kind,
+             "location": v.location, "zone": v.zone}
             for v in visible_venues(user)
         ],
     }
