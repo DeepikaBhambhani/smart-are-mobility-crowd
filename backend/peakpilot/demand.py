@@ -4,6 +4,7 @@ This is a transparent rule-based model, not a trained one. The venues are illust
 number in `DemandAssumptions` is an unverified estimate, to be replaced by figures from restaurant
 interviews and real sales history.
 """
+
 from __future__ import annotations
 
 import math
@@ -17,7 +18,9 @@ ACT_THRESHOLD = 0.10
 
 
 def _estimate(default: float, label: str, unit: str, low: float, high: float, step: float):
-    return field(default=default, metadata={"label": label, "unit": unit, "min": low, "max": high, "step": step})
+    return field(
+        default=default, metadata={"label": label, "unit": unit, "min": low, "max": high, "step": step}
+    )
 
 
 @dataclass(frozen=True)
@@ -26,7 +29,9 @@ class DemandAssumptions:
 
     # 0.75 is the ratio in the challenge report's illustration (+30 % village for −40 % mountain);
     # it is not measured.
-    village_uplift: float = _estimate(0.75, "Village demand gain per share of lift capacity lost", "×", 0, 3, 0.05)
+    village_uplift: float = _estimate(
+        0.75, "Village demand gain per share of lift capacity lost", "×", 0, 3, 0.05
+    )
     weekend_factor: float = _estimate(1.15, "Weekend demand factor", "×", 0, 3, 0.05)
     peak_week_factor: float = _estimate(1.35, "School-holiday week demand factor", "×", 0, 3, 0.05)
     avg_spend_sek: float = _estimate(195, "Average lunch spend per cover", "SEK", 0, 2000, 5)
@@ -50,16 +55,27 @@ class Venue:
 
 
 VENUES = (
-    Venue("summit", "High-zone restaurant", "slope", "High zone, reached by Kabinbanan or Gondolen",
-          120, 220, ("Å29", "H23")),
-    Venue("midmountain", "Mid-mountain restaurant", "slope", "Slopes above Åre village (VM8, VM6, Hummelliften)",
-          200, 320, ("Å22", "Å31", "Å32")),
-    Venue("village", "Village restaurant", "village", "Åre village centre",
-          150, 210, ("areby", "hogzon")),
-    Venue("bjornen", "Björnen family café", "slope", "Slope-side in Åre Björnen",
-          140, 200, ("bjornen",)),
-    Venue("duved", "Duved village café", "village", "Duved village",
-          80, 120, ("duved",)),
+    Venue(
+        "summit",
+        "High-zone restaurant",
+        "slope",
+        "High zone, reached by Kabinbanan or Gondolen",
+        120,
+        220,
+        ("Å29", "H23"),
+    ),
+    Venue(
+        "midmountain",
+        "Mid-mountain restaurant",
+        "slope",
+        "Slopes above Åre village (VM8, VM6, Hummelliften)",
+        200,
+        320,
+        ("Å22", "Å31", "Å32"),
+    ),
+    Venue("village", "Village restaurant", "village", "Åre village centre", 150, 210, ("areby", "hogzon")),
+    Venue("bjornen", "Björnen family café", "slope", "Slope-side in Åre Björnen", 140, 200, ("bjornen",)),
+    Venue("duved", "Duved village café", "village", "Duved village", 80, 120, ("duved",)),
 )
 
 # School-holiday weeks of winter 2026/27 as (ISO year, ISO week). Sportlov falls in weeks 7 to 10
@@ -91,10 +107,7 @@ def day_profile(day: date, a: DemandAssumptions) -> dict:
 def lift_capacity(lifts: list[LiftStatus], catchment: tuple[str, ...]) -> tuple[list, list, float | None]:
     """Lifts in the catchment (codes or area keys) expected to run, those running, and the share
     of their capacity that is running (None when no lift is expected to run)."""
-    expected = [
-        s for s in lifts
-        if (s.code in catchment or s.area in catchment) and s.reason not in PLANNED
-    ]
+    expected = [s for s in lifts if (s.code in catchment or s.area in catchment) and s.reason not in PLANNED]
     running = [s for s in expected if s.status is Status.OPEN]
     capacity = sum(ASSUMED_CAPACITY_PPH[s.lift_type] for s in expected)
     share = sum(ASSUMED_CAPACITY_PPH[s.lift_type] for s in running) / capacity if capacity else None

@@ -13,6 +13,7 @@ runtime-data/
 *.sqlite3
 *.sqlite3-*
 .test-deps/
+.ruff_cache/
 
 # Lift status saved while the app runs
 data/snapshots/skistar_*.json

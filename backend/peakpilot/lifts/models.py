@@ -1,10 +1,11 @@
-"""Canonical lift-status schema shared by every source: Skistar public pages, operator feeds, synthetic data."""
+"""The shape of lift status, the same for SkiStar's pages, operator feeds and made-up data."""
+
 from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
-from enum import Enum
+from enum import StrEnum
+from functools import lru_cache
 from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parents[3] / "data"
@@ -31,13 +32,13 @@ ASSUMED_CAPACITY_PPH = {
 }
 
 
-class Status(str, Enum):
+class Status(StrEnum):
     OPEN = "open"
     CLOSED = "closed"
     ON_HOLD = "on_hold"
 
 
-class Reason(str, Enum):
+class Reason(StrEnum):
     NONE = ""
     WIND = "wind"
     TECHNICAL = "technical"
@@ -49,28 +50,6 @@ class Reason(str, Enum):
 
 # Closed for these reasons is planned, not a disruption.
 PLANNED = (Reason.NOT_IN_SEASON, Reason.OUTSIDE_HOURS)
-
-
-def _last_sunday(year: int, month: int) -> datetime:
-    d = datetime(year, month, 31)
-    return d - timedelta(days=(d.weekday() + 1) % 7)
-
-
-def to_stockholm(naive: datetime) -> datetime:
-    """Attach the Europe/Stockholm offset to a naive local time (EU DST rule, no tzdata needed)."""
-    start = _last_sunday(naive.year, 3).replace(hour=2)
-    end = _last_sunday(naive.year, 10).replace(hour=3)
-    return naive.replace(tzinfo=timezone(timedelta(hours=2 if start <= naive < end else 1)))
-
-
-def stockholm_naive(dt: datetime | None = None) -> datetime:
-    """Convert an aware datetime (default: now) to naive Europe/Stockholm local time."""
-    if dt is not None and dt.tzinfo is None:
-        return dt
-    utc = (dt or datetime.now(timezone.utc)).astimezone(timezone.utc).replace(tzinfo=None)
-    start = _last_sunday(utc.year, 3).replace(hour=1)
-    end = _last_sunday(utc.year, 10).replace(hour=1)
-    return utc + timedelta(hours=2 if start <= utc < end else 1)
 
 
 @dataclass(frozen=True)
@@ -86,7 +65,7 @@ class Lift:
         return {**self.__dict__, "hours": [list(h) for h in self.hours]}
 
     @classmethod
-    def from_dict(cls, d: dict) -> "Lift":
+    def from_dict(cls, d: dict) -> Lift:
         return cls(**{**d, "hours": tuple(tuple(h) for h in d.get("hours", []))})
 
 
@@ -114,7 +93,7 @@ class LiftStatus:
         }
 
     @classmethod
-    def from_dict(cls, d: dict) -> "LiftStatus":
+    def from_dict(cls, d: dict) -> LiftStatus:
         return cls(
             **{
                 **d,
@@ -148,7 +127,7 @@ class Snapshot:
         }
 
     @classmethod
-    def from_dict(cls, d: dict) -> "Snapshot":
+    def from_dict(cls, d: dict) -> Snapshot:
         return cls(
             source=d.get("source", ""),
             fetched_at=d.get("fetched_at", ""),
@@ -163,7 +142,7 @@ class Snapshot:
         path.write_text(json.dumps(self.to_dict(), ensure_ascii=False, indent=1), encoding="utf-8")
 
     @classmethod
-    def load(cls, path: Path) -> "Snapshot":
+    def load(cls, path: Path) -> Snapshot:
         return cls.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
 
 
@@ -180,6 +159,12 @@ def latest_snapshot() -> Snapshot | None:
 
 def load_catalog(path: Path = CATALOG_PATH) -> list[Lift]:
     return [Lift.from_dict(x) for x in json.loads(Path(path).read_text(encoding="utf-8"))["lifts"]]
+
+
+@lru_cache(maxsize=1)
+def lift_catalog() -> tuple[Lift, ...]:
+    """The lift catalogue, read from disk once."""
+    return tuple(load_catalog())
 
 
 def save_catalog(snapshot: Snapshot, path: Path = CATALOG_PATH) -> None:

@@ -4,17 +4,16 @@ Only the public HTML pages are used; /api/lpv/ is disallowed by robots.txt and i
 Skistar reports status per operating day ("Öppen 9:30 – 15:00"), so OPEN means "running today
 within these hours", not "running at this instant".
 """
+
 from __future__ import annotations
 
 import html
 import re
-import ssl
 import time
-from urllib.request import Request, urlopen
 
-import certifi
-
-from .models import LiftStatus, Reason, Snapshot, Status, stockholm_naive, to_stockholm
+from .. import web
+from ..clock import stockholm_naive, to_stockholm
+from .models import LiftStatus, Reason, Snapshot, Status
 
 SOURCE = "skistar-public"
 BASE_URL = "https://www.skistar.com/sv/vara-skidorter/are/vinter-i-are/vader-och-backar/"
@@ -121,8 +120,12 @@ def parse_weather(page: str) -> dict:
     if w:
         v = [int(x.replace("−", "-")) for x in w.groups()]
         out = {
-            "top_temp_c": v[0], "top_wind_ms": v[1], "top_gust_ms": v[2],
-            "valley_temp_c": v[3], "valley_wind_ms": v[4], "valley_gust_ms": v[5],
+            "top_temp_c": v[0],
+            "top_wind_ms": v[1],
+            "top_gust_ms": v[2],
+            "valley_temp_c": v[3],
+            "valley_wind_ms": v[4],
+            "valley_gust_ms": v[5],
         }
     condition = _first(r'c-lpv-info-weather__text">(.*?)</h5>', page)
     if condition:
@@ -153,23 +156,15 @@ def parse_overview(page: str) -> tuple[dict, list[dict]]:
     return summary, notices
 
 
-def _get(url: str, timeout: float) -> str:
-    request = Request(url, headers={"User-Agent": USER_AGENT, "Accept-Language": "sv"})
-    # Python on Windows does not always find the system certificates.
-    context = ssl.create_default_context(cafile=certifi.where())
-    with urlopen(request, timeout=timeout, context=context) as response:
-        return response.read().decode("utf-8", "replace")
-
-
 def fetch_snapshot(timeout: float = 30, pause: float = 1.0) -> Snapshot:
     """Fetch the overview page and the four area pages (five requests in total)."""
     timestamp = to_stockholm(stockholm_naive().replace(microsecond=0)).isoformat()
-    summary, notices = parse_overview(_get(BASE_URL, timeout))
+    summary, notices = parse_overview(web.get(BASE_URL, USER_AGENT, timeout))
     lifts: list[LiftStatus] = []
     weather: dict[str, dict] = {}
     for area, slug in AREA_PAGES.items():
         time.sleep(pause)
-        page = _get(f"{BASE_URL}{slug}/SimpleView/", timeout)
+        page = web.get(f"{BASE_URL}{slug}/SimpleView/", USER_AGENT, timeout)
         lifts += parse_lifts(page, area, timestamp)
         weather[area] = parse_weather(page)
     return Snapshot(SOURCE, timestamp, lifts, weather, notices, summary)

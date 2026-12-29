@@ -1,13 +1,21 @@
 """Lift-status tools: python -m backend.peakpilot.lifts {fetch,generate,simulate}"""
+
 from __future__ import annotations
 
 import argparse
 from datetime import date, datetime
 from pathlib import Path
 
-from . import skistar, synthetic
+from . import rules, skistar, synthetic
 from .models import (
-    AREAS, CATALOG_PATH, DATA_DIR, Snapshot, Status, area_availability, load_catalog, save_catalog,
+    AREAS,
+    CATALOG_PATH,
+    DATA_DIR,
+    Snapshot,
+    Status,
+    area_availability,
+    load_catalog,
+    save_catalog,
     store_snapshot,
 )
 
@@ -41,8 +49,10 @@ def _generate(args: argparse.Namespace) -> None:
 
 
 def _simulate(args: argparse.Namespace) -> None:
-    snapshot = synthetic.simulate(load_catalog(), args.at, args.gust, tuple(args.close))
-    print(f"Scenario {args.at:%Y-%m-%d %H:%M}, summit gust {args.gust} m/s, forced closed: {args.close or '-'}")
+    snapshot = rules.simulate(load_catalog(), args.at, args.gust, tuple(args.close))
+    print(
+        f"Scenario {args.at:%Y-%m-%d %H:%M}, summit gust {args.gust} m/s, forced closed: {args.close or '-'}"
+    )
     _print_availability(snapshot)
     for s in snapshot.lifts:
         if s.status is not Status.OPEN and s.reason.value in ("wind", "technical", "other"):
@@ -60,8 +70,8 @@ def main() -> None:
     fetch.set_defaults(func=_fetch)
 
     generate = sub.add_parser("generate", help="write a synthetic season to data/synthetic")
-    generate.add_argument("--start", type=date.fromisoformat, default=synthetic.SEASON_START)
-    generate.add_argument("--end", type=date.fromisoformat, default=synthetic.SEASON_END)
+    generate.add_argument("--start", type=date.fromisoformat, default=rules.SEASON_START)
+    generate.add_argument("--end", type=date.fromisoformat, default=rules.SEASON_END)
     generate.add_argument("--seed", type=int, default=7)
     generate.set_defaults(func=_generate)
 

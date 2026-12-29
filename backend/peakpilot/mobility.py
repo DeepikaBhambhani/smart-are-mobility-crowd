@@ -2,6 +2,7 @@
 
 The zone inputs in data/demo.json and the factors below are made up for the demo, not measured.
 """
+
 from __future__ import annotations
 
 import json
@@ -20,9 +21,9 @@ PRIORITY_KEYS = {"time": "minutes", "cost": "sek", "carbon": "co2"}
 MAX_EVENT_PCT = 100
 MAX_EXTRA_DEPARTURES = 10
 
-# ASSUMPTION: lift status in these areas changes
-# zone flow. A "slope" zone follows running lift capacity, a "village" zone gains visitors as
-# capacity is lost (using DemandAssumptions.village_uplift), and the station area is not linked.
+# ASSUMPTION: lift status in these areas changes zone flow. A "slope" zone follows running lift
+# capacity, a "village" zone gains visitors as capacity is lost (using
+# DemandAssumptions.village_uplift), and the station area is not linked.
 LIFT_AREAS = ("areby", "hogzon")
 ZONE_LINK = {"slopes": "slope", "village": "village", "station": None}
 
@@ -41,24 +42,26 @@ def plan_zone(zone: dict, day: str, weather: str, event: int, extra: int, lift_f
     data = load_data()
     seats = zone["seats"] + extra * SEATS_PER_DEPARTURE
     hours = []
-    for hour, profile in zip(data["hours"], data["profile"]):
+    for hour, profile in zip(data["hours"], data["profile"], strict=True):
         normal = _round_half_up(
             zone["base"] * profile * DAY_PCT[day] * WEATHER_PCT[weather] * (100 + event), 10**8
         )
         visitors = normal if lift_factor == 1 else int(normal * lift_factor + 0.5)
         demand = (visitors * TRANSIT_SHARE_PCT + 99) // 100
-        hours.append({
-            "hour": hour,
-            "visitors": visitors,
-            "normal_visitors": normal,
-            # 100 is the busiest hour of a normal weekend day.
-            "index": _round_half_up(visitors * 100, zone["base"]),
-            "normal_index": profile,
-            "demand": demand,
-            "seats": seats,
-            "gap": max(0, demand - seats),
-            "utilization": _round_half_up(visitors * 100, zone["capacity"]),
-        })
+        hours.append(
+            {
+                "hour": hour,
+                "visitors": visitors,
+                "normal_visitors": normal,
+                # 100 is the busiest hour of a normal weekend day.
+                "index": _round_half_up(visitors * 100, zone["base"]),
+                "normal_index": profile,
+                "demand": demand,
+                "seats": seats,
+                "gap": max(0, demand - seats),
+                "utilization": _round_half_up(visitors * 100, zone["capacity"]),
+            }
+        )
     max_gap = max(h["gap"] for h in hours)
     return {
         "zone": zone["id"],
@@ -96,7 +99,7 @@ def plan(
             factor = 1 + a.village_uplift * (1 - share)
         else:
             factor = 1.0
-        zones.append({**plan_zone(zone, day, weather, event, extra, factor)})
+        zones.append(plan_zone(zone, day, weather, event, extra, factor))
     return {
         "day": day,
         "weather": weather,

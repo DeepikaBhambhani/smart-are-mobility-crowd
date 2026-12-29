@@ -1,20 +1,19 @@
 """Wind forecast for Åre from SMHI's open data, by day."""
+
 from __future__ import annotations
 
 import json
-import ssl
 import threading
-from datetime import datetime, timedelta, timezone
-from urllib.request import Request, urlopen
+from datetime import UTC, datetime, timedelta
 
-import certifi
-
-from .lifts.models import stockholm_naive
+from . import web
+from .clock import stockholm_naive
 
 URL = (
     "https://opendata-download-metfcst.smhi.se/api/category/snow1g/version/1"
     "/geotype/point/lon/13.09/lat/63.43/data.json"
 )
+USER_AGENT = "Smart-Are-prototype/1.0"
 # Lift hours, local time.
 FIRST_HOUR, LAST_HOUR = 9, 16
 # ESTIMATE: SMHI's gusts are for lower ground. On 2026-12-29 SkiStar measured 14 and 16 m/s at the
@@ -35,29 +34,27 @@ def daily(raw: dict) -> dict:
     result = []
     for day, steps in sorted(days.items()):
         gust = max(s["wind_speed_of_gust"] for s in steps)
-        result.append({
-            "date": day,
-            "gust_ms": round(gust),
-            "summit_gust_ms": round(gust * SUMMIT_FACTOR),
-            "low_c": round(min(s["air_temperature"] for s in steps)),
-            "high_c": round(max(s["air_temperature"] for s in steps)),
-        })
+        result.append(
+            {
+                "date": day,
+                "gust_ms": round(gust),
+                "summit_gust_ms": round(gust * SUMMIT_FACTOR),
+                "low_c": round(min(s["air_temperature"] for s in steps)),
+                "high_c": round(max(s["air_temperature"] for s in steps)),
+            }
+        )
     return {"issued": raw["referenceTime"], "days": result}
 
 
 def _fetch() -> dict:
-    request = Request(URL, headers={"User-Agent": "Smart-Are-prototype/1.0"})
-    # Python on Windows does not always find the system certificates.
-    context = ssl.create_default_context(cafile=certifi.where())
-    with urlopen(request, timeout=10, context=context) as response:
-        return json.load(response)
+    return json.loads(web.get(URL, USER_AGENT, timeout=10))
 
 
 def forecast() -> dict:
     """SMHI's forecast, fetched at most once an hour. Raises OSError when it cannot be read."""
     global _cached
     with _lock:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         if _cached is None or now - _cached[0] > MAX_AGE:
             try:
                 _cached = (now, daily(_fetch()))

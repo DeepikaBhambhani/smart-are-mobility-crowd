@@ -1,7 +1,10 @@
 """Tests sign up and sign in. Start the backend with a throwaway AUTH_DB_PATH and `npm run dev` first."""
+
 import os
 import secrets
+
 from playwright.sync_api import sync_playwright
+
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None, args=["--no-sandbox"])
     page = browser.new_page()

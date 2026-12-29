@@ -9,13 +9,16 @@ def step(time, gust, temperature=-5.0):
     return {"time": time, "data": {"wind_speed_of_gust": gust, "air_temperature": temperature}}
 
 
-RAW = {"referenceTime": "2026-12-29T14:30:00Z", "timeSeries": [
-    step("2026-12-30T03:00:00Z", 30.0),  # 04:00 in Åre, before the lifts open
-    step("2026-12-30T08:00:00Z", 6.0, -8.2),  # 09:00
-    step("2026-12-30T15:00:00Z", 10.0, -3.1),  # 16:00
-    step("2026-12-30T16:00:00Z", 25.0),  # 17:00, after they close
-    step("2026-12-31T12:00:00Z", 2.0),
-]}
+RAW = {
+    "referenceTime": "2026-12-29T14:30:00Z",
+    "timeSeries": [
+        step("2026-12-30T03:00:00Z", 30.0),  # 04:00 in Åre, before the lifts open
+        step("2026-12-30T08:00:00Z", 6.0, -8.2),  # 09:00
+        step("2026-12-30T15:00:00Z", 10.0, -3.1),  # 16:00
+        step("2026-12-30T16:00:00Z", 25.0),  # 17:00, after they close
+        step("2026-12-31T12:00:00Z", 2.0),
+    ],
+}
 
 
 @pytest.fixture(autouse=True)

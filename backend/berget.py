@@ -1,8 +1,12 @@
 """Calls Berget AI when AI_MODE=berget. Keys come from the environment."""
+
 import os
 from urllib.parse import urlparse
+
 import httpx
-from .agents import Domain
+
+from .assistant import Domain
+
 
 def settings():
     return (
@@ -11,13 +15,16 @@ def settings():
         os.getenv("BERGET_MODEL", ""),
     )
 
+
 def enabled():
     return os.getenv("AI_MODE", "demo").lower() == "berget"
+
 
 def configured():
     base, key, model = settings()
     u = urlparse(base)
     return bool(u.scheme == "https" and u.hostname and not u.username and not u.password and key and model)
+
 
 async def infer(message: str, domain: Domain, language: str) -> str:
     if not configured():
@@ -26,7 +33,9 @@ async def infer(message: str, domain: Domain, language: str) -> str:
     system = (
         "You are an independent Smart Åre hackathon prototype assistant. "
         f"Domain: {domain}. Answer in {'Swedish' if language == 'sv' else 'English'}. "
-        "No live tools, schedules, sensors, verified crowd capacity limits, bookings or forecasts are available. Do not provide operational crowd safety instructions; refer users to authorised planners and official operators. "
+        "No live tools, schedules, sensors, verified crowd capacity limits, bookings or forecasts are "
+        "available. Do not provide operational crowd safety instructions; refer users to authorised "
+        "planners and official operators. "
         "Never invent current data, sources, eligibility or official decisions. "
         "Clearly label assumptions and suggest verification with appropriate official sources. "
         "Provide general guidance only; avoid legal, medical or financial determinations. "
@@ -36,7 +45,11 @@ async def infer(message: str, domain: Domain, language: str) -> str:
         response = await client.post(
             base + "/chat/completions",
             headers={"Authorization": f"Bearer {key}"},
-            json={"model": model, "messages": [{"role":"system","content":system},{"role":"user","content":message}],"max_tokens":500},
+            json={
+                "model": model,
+                "messages": [{"role": "system", "content": system}, {"role": "user", "content": message}],
+                "max_tokens": 500,
+            },
         )
         response.raise_for_status()
         answer = response.json()["choices"][0]["message"]["content"]

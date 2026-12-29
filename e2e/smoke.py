@@ -1,6 +1,9 @@
 """Clicks through the running app. Start the backend and `npm run dev` first."""
+
 import os
+
 from playwright.sync_api import sync_playwright
+
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None, args=["--no-sandbox"])
     page = browser.new_page(viewport={"width": 1280, "height": 900})
