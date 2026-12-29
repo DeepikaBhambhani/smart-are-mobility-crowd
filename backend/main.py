@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 from . import berget, auth
-from .peakpilot import scenario
+from .peakpilot import scenario, smhi
 from .agents import Domain, route, demo
 import hmac
 
@@ -59,6 +59,14 @@ def live(refresh: bool = False):
         return scenario.live_state(refresh)
     except OSError:
         raise HTTPException(502, "Could not read SkiStar's pages") from None
+
+@app.get("/api/forecast")
+def forecast():
+    """Wind forecast from SMHI, fetched at most once an hour."""
+    try:
+        return smhi.forecast()
+    except OSError:
+        raise HTTPException(502, "Could not read SMHI's forecast") from None
 
 @app.post("/api/chat", response_model=ChatResponse)
 async def chat(body: ChatRequest, request: Request, user: auth.User):

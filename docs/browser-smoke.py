@@ -6,6 +6,7 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 1280, "height": 900})
     page.goto("http://localhost:5173/")
     page.get_by_role("heading", name="High-season planning", exact=True).wait_for()
+    page.get_by_text("SMHI expects gusts").or_(page.get_by_text("SMHI has no forecast")).wait_for()
     page.get_by_role("button", name="Business").click()
     page.get_by_role("button", name="Storm").click()
     page.get_by_text("The big lifts by Åre village are stopped").wait_for()

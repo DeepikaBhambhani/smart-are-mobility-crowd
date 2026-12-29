@@ -36,7 +36,7 @@ class Assumptions:
 
     # Gust at the lift (m/s) at which each lift type stops; None = not wind sensitive.
     wind_stop_ms: dict = field(default_factory=lambda: {
-        "cable_car": 15.0, "chairlift": 17.0, "gondola": 18.0,
+        "cable_car": 15.0, "chairlift": 17.0, "gondola": 14.0,  # Gondolen was closed for wind at 14 m/s on 2026-12-29
         "t_bar": 22.0, "button": 22.0, "magic_carpet": 22.0, "funicular": None,
     })
     # A stopped lift restarts only once gusts fall this far below its stop threshold.

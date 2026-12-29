@@ -56,7 +56,7 @@ class SyntheticTest(unittest.TestCase):
     def test_wind_closes_exposed_lifts_only(self):
         snapshot = synthetic.simulate(self.catalog, datetime(2027, 2, 20, 12, 0), top_gust_ms=16)
         closed = {s.code for s in snapshot.lifts if s.reason is Reason.WIND}
-        self.assertEqual(closed, {"Å29"})
+        self.assertEqual(closed, {"Å29", "H23"})
 
     def test_stopped_lift_needs_lower_wind_to_restart(self):
         a = synthetic.Assumptions()

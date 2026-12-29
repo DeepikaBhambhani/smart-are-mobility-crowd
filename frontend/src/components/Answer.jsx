@@ -2,7 +2,7 @@ import React from 'react';
 import { ROLES, advise, liftAdvice } from '../advice.js';
 import { comparison, toForecast } from '../forecast.js';
 
-export default function Answer({ t, lang, page, inputs, scenario, zone, role, setRole, onTravel }) {
+export default function Answer({ t, lang, page, inputs, forecastDay, followForecast, scenario, zone, role, setRole, onTravel }) {
   const stopped = scenario.mobility.capacity_running < 0.5;
   const atSlopes = zone.zone === 'slopes';
   const lifts = liftAdvice(scenario, role, lang);
@@ -13,7 +13,8 @@ export default function Answer({ t, lang, page, inputs, scenario, zone, role, se
     { weekday: t('weekday', 'vardag'), weekend: t('weekend', 'helg'), holiday: t('school holiday', 'skollov') }[scenario.mobility.day],
     { snow: t('snow', 'snö'), mild: t('mild weather', 'milt väder') }[inputs.weather],
     inputs.event > 0 && t(`event +${inputs.event}%`, `evenemang +${inputs.event} %`),
-    inputs.gust > 0 && t(`gusts of ${inputs.gust} m/s`, `byvind ${inputs.gust} m/s`),
+    inputs.gust > 0 && t(`gusts of ${inputs.gust} m/s at the summit`, `byvind ${inputs.gust} m/s på toppen`)
+      + (followForecast && forecastDay ? t(' (SMHI forecast)', ' (SMHI:s prognos)') : ''),
     t(`${open} of ${expected} lifts running`, `${open} av ${expected} liftar igång`),
   ].filter(Boolean);
   return (

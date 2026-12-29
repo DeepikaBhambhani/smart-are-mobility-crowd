@@ -36,6 +36,16 @@ def test_live_reports_unreachable_source(monkeypatch):
     r = client.get("/api/live")
     assert r.status_code == 502 and "private" not in r.text
 
+def test_live_falls_back_to_the_saved_status(monkeypatch):
+    def fail(): raise OSError("SkiStar is down")
+    monkeypatch.setattr(scenario.skistar, "fetch_snapshot", fail)
+    monkeypatch.setattr(scenario, "MIN_REFETCH", scenario.timedelta(0))
+    saved = scenario.latest_snapshot()
+    r = client.get("/api/live", params={"refresh": True}).json()
+    assert r["saved"] is True and r["fetched_at"] == saved.fetched_at
+    monkeypatch.setattr(scenario, "latest_snapshot", lambda: None)
+    assert client.get("/api/live", params={"refresh": True}).status_code == 502
+
 def test_bilingual_routing(monkeypatch):
     monkeypatch.setenv("AI_MODE","demo")
     r=client.post("/api/chat",json={"message":"Hur planerar vi besöksflöden?","language":"sv"})

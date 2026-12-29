@@ -144,7 +144,9 @@ def config() -> dict:
 
 
 def live_state(refresh: bool = False) -> dict:
-    """Controls matching the latest Skistar snapshot; fetches a new one at most every 10 minutes."""
+    """Controls matching the latest Skistar snapshot; fetches a new one at most every 10 minutes.
+    When Skistar cannot be read, the last saved snapshot is used and marked as saved."""
+    saved = False
     with _fetch_lock:
         snapshot = latest_snapshot()
         age = (
@@ -152,8 +154,13 @@ def live_state(refresh: bool = False) -> dict:
             if snapshot else None
         )
         if snapshot is None or (refresh and age > MIN_REFETCH):
-            snapshot = skistar.fetch_snapshot()
-            store_snapshot(snapshot)
+            try:
+                snapshot = skistar.fetch_snapshot()
+                store_snapshot(snapshot)
+            except OSError:
+                if snapshot is None:
+                    raise
+                saved = True
     day = date.fromisoformat(snapshot.fetched_at[:10])
     by_id = {x.lift_id: x for x in _catalog()}
     closed = [
@@ -172,6 +179,7 @@ def live_state(refresh: bool = False) -> dict:
     ]
     return {
         "fetched_at": snapshot.fetched_at,
+        "saved": saved,
         "date": day.isoformat(),
         "observed_gust_ms": gust,
         "gust_ms": 0 if gust is None or conflicts else gust,
