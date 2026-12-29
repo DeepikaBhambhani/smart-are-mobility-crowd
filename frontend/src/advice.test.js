@@ -5,9 +5,10 @@ import { ROLES, advise, busyWindows, liftAdvice, lullHour, peakHours } from './a
 
 // A busy weekend day. 100 is the busiest hour of a normal weekend day.
 const DAY = [66, 96, 120, 114, 102, 90, 96, 120, 108, 72];
-const forecast = (index = DAY) => toForecast({
-  hours: index.map((v, i) => ({ hour: `${String(8 + i).padStart(2, '0')}:00`, index: v })),
-});
+const forecast = (index = DAY) =>
+  toForecast({
+    hours: index.map((v, i) => ({ hour: `${String(8 + i).padStart(2, '0')}:00`, index: v })),
+  });
 const scaled = factor => forecast(DAY.map(v => Math.round(v * factor)));
 
 test('finds the busiest and quietest hour', () => {
@@ -26,7 +27,10 @@ test('finds both peaks, the lull between them and the busy windows', () => {
   const f = forecast();
   assert.deepEqual(peakHours(f), ['10:00', '15:00']);
   assert.equal(lullHour(f), '13:00');
-  assert.deepEqual(busyWindows(f), [['10:00', '13:00'], ['15:00', '17:00']]);
+  assert.deepEqual(busyWindows(f), [
+    ['10:00', '13:00'],
+    ['15:00', '17:00'],
+  ]);
 });
 
 test('a single peak has no lull', () => {
@@ -46,7 +50,10 @@ test('never suggests waiting for a very busy hour', () => {
 test('advice changes with role, language and how busy it is', () => {
   assert.equal(advise(forecast(), 'visitor').headline, 'Very busy at 10:00 and 15:00');
   assert.equal(advise(forecast(), 'visitor').action, 'Arrive at 08:00, or wait until 13:00');
-  assert.equal(advise(forecast(), 'business').action, 'Have full staff from 10:00 to 13:00 and 15:00 to 17:00');
+  assert.equal(
+    advise(forecast(), 'business').action,
+    'Have full staff from 10:00 to 13:00 and 15:00 to 17:00',
+  );
   assert.equal(advise(forecast(), 'visitor', 'sv').headline, 'Väldigt mycket folk klockan 10:00 och 15:00');
   for (const role of ROLES) assert.equal(advise(scaled(0.5), role).headline, 'Calm all day');
 });

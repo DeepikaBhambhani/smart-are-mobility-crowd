@@ -37,15 +37,27 @@ export function liftAdvice(scenario, role, lang = 'en', real = false) {
   const best = scenario.areas
     .filter(a => ['bjornen', 'duved'].includes(a.key) && a.lifts_open)
     .sort((a, b) => b.lifts_open / b.lifts_expected - a.lifts_open / a.lifts_expected)[0];
-  const elsewhere = best && (sv
-    ? `${best.name} ${real ? 'har' : 'väntas ha'} ${best.lifts_open} av ${best.lifts_expected} liftar igång`
-    : `${best.name} ${real ? 'has' : 'should have'} ${best.lifts_open} of ${best.lifts_expected} lifts running`);
+  const elsewhere =
+    best &&
+    (sv
+      ? `${best.name} ${real ? 'har' : 'väntas ha'} ${best.lifts_open} av ${best.lifts_expected} liftar igång`
+      : `${best.name} ${real ? 'has' : 'should have'} ${best.lifts_open} of ${best.lifts_expected} lifts running`);
   return {
-    headline: sv ? `De stora liftarna vid Åre by ${real ? 'står' : 'kan stå'} still` : `The big lifts by Åre village ${real ? 'are stopped' : 'may stop'}`,
+    headline: sv
+      ? `De stora liftarna vid Åre by ${real ? 'står' : 'kan stå'} still`
+      : `The big lifts by Åre village ${real ? 'are stopped' : 'may stop'}`,
     action: {
-      visitor: elsewhere ? (sv ? `Åk någon annanstans: ${elsewhere}` : `Ski somewhere else: ${elsewhere}`) : (sv ? 'Vänta med skidåkningen' : 'Wait with the skiing'),
+      visitor: elsewhere
+        ? sv
+          ? `Åk någon annanstans: ${elsewhere}`
+          : `Ski somewhere else: ${elsewhere}`
+        : sv
+          ? 'Vänta med skidåkningen'
+          : 'Wait with the skiing',
       resident: sv ? 'Räkna med mer folk i byn' : 'Expect more people in the village',
-      business: sv ? 'Räkna med färre gäster i backen och fler i byn' : 'Expect fewer guests by the slopes and more in the village',
+      business: sv
+        ? 'Räkna med färre gäster i backen och fler i byn'
+        : 'Expect fewer guests by the slopes and more in the village',
     }[role],
   };
 }
@@ -58,27 +70,47 @@ export function advise(forecast, role, lang = 'en') {
   const moreVeryBusy = forecast.hours.filter(h => h.level === 'high').length > peakHours(forecast).length;
   const quiet = forecast.quietest.hour;
   const lull = lullHour(forecast);
-  const windows = busyWindows(forecast).map(([a, b]) => (sv ? `${a} till ${b}` : `${a} to ${b}`)).join(and);
+  const windows = busyWindows(forecast)
+    .map(([a, b]) => (sv ? `${a} till ${b}` : `${a} to ${b}`))
+    .join(and);
   const headline = {
     high: moreVeryBusy
-      ? (sv ? `Mest folk klockan ${peaks}` : `Busiest at ${peaks}`)
-      : (sv ? `Väldigt mycket folk klockan ${peaks}` : `Very busy at ${peaks}`),
+      ? sv
+        ? `Mest folk klockan ${peaks}`
+        : `Busiest at ${peaks}`
+      : sv
+        ? `Väldigt mycket folk klockan ${peaks}`
+        : `Very busy at ${peaks}`,
     medium: sv ? `Mycket folk klockan ${peaks}` : `Busy at ${peaks}`,
     low: sv ? 'Lugnt hela dagen' : 'Calm all day',
   }[level];
   const calm = level === 'low';
   const action = {
     visitor: calm
-      ? (sv ? 'Åk när det passar dig' : 'Go whenever it suits you')
+      ? sv
+        ? 'Åk när det passar dig'
+        : 'Go whenever it suits you'
       : lull
-        ? (sv ? `Kom klockan ${quiet}, eller vänta till ${lull}` : `Arrive at ${quiet}, or wait until ${lull}`)
-        : (sv ? `Kom klockan ${quiet}` : `Arrive at ${quiet}`),
+        ? sv
+          ? `Kom klockan ${quiet}, eller vänta till ${lull}`
+          : `Arrive at ${quiet}, or wait until ${lull}`
+        : sv
+          ? `Kom klockan ${quiet}`
+          : `Arrive at ${quiet}`,
     resident: calm
-      ? (sv ? 'Gör dina ärenden när som helst' : 'Run your errands at any time')
-      : (sv ? `Gör ärenden klockan ${lull || quiet}, undvik ${windows}` : `Run errands at ${lull || quiet}, avoid ${windows}`),
+      ? sv
+        ? 'Gör dina ärenden när som helst'
+        : 'Run your errands at any time'
+      : sv
+        ? `Gör ärenden klockan ${lull || quiet}, undvik ${windows}`
+        : `Run errands at ${lull || quiet}, avoid ${windows}`,
     business: calm
-      ? (sv ? 'Vanlig bemanning räcker' : 'Normal staffing is enough')
-      : (sv ? `Ha full bemanning ${windows}` : `Have full staff from ${windows}`),
+      ? sv
+        ? 'Vanlig bemanning räcker'
+        : 'Normal staffing is enough'
+      : sv
+        ? `Ha full bemanning ${windows}`
+        : `Have full staff from ${windows}`,
   }[role];
   return { headline, action };
 }

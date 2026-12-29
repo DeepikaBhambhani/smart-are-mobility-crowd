@@ -25,7 +25,8 @@ export function comparison(forecast, lang = 'en') {
   const { index, level } = forecast.peak;
   const name = LEVELS[level][sv ? 1 : 0];
   const diff = Math.abs(index - 100);
-  if (diff < 5) return sv ? `${name}, ungefär som en vanlig helg` : `${name}, about the same as a normal weekend day`;
+  if (diff < 5)
+    return sv ? `${name}, ungefär som en vanlig helg` : `${name}, about the same as a normal weekend day`;
   if (sv) return `${name}, ungefär ${diff} % ${index > 100 ? 'fler' : 'färre'} än en vanlig helg`;
   return `${name}, about ${diff}% ${index > 100 ? 'more' : 'fewer'} people than on a normal weekend day`;
 }
