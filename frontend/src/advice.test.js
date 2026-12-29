@@ -57,7 +57,12 @@ test('stopped lifts send skiers to the area with most lifts running', () => {
     { key: 'bjornen', name: 'Åre Björnen', lifts_open: 13, lifts_expected: 13 },
     { key: 'duved', name: 'Duved/Tegefjäll', lifts_open: 9, lifts_expected: 11 },
   ];
-  assert.equal(liftAdvice({ areas }, 'visitor').action, 'Ski somewhere else: Åre Björnen has 13 of 13 lifts running');
+  const known = liftAdvice({ areas }, 'visitor', 'en', true);
+  assert.equal(known.headline, 'The big lifts by Åre village are stopped');
+  assert.equal(known.action, 'Ski somewhere else: Åre Björnen has 13 of 13 lifts running');
+  const expected = liftAdvice({ areas }, 'visitor');
+  assert.equal(expected.headline, 'The big lifts by Åre village may stop');
+  assert.equal(expected.action, 'Ski somewhere else: Åre Björnen should have 13 of 13 lifts running');
   assert.equal(liftAdvice({ areas: [] }, 'visitor').action, 'Wait with the skiing');
 });
 

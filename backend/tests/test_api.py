@@ -36,6 +36,16 @@ def test_live_reports_unreachable_source(monkeypatch):
     r = client.get("/api/live")
     assert r.status_code == 502 and "private" not in r.text
 
+def test_week_shows_wind_and_never_guesses_a_missing_forecast(monkeypatch):
+    today = scenario.date(2027, 3, 15)
+    monkeypatch.setattr(scenario, "stockholm_naive", lambda: scenario.datetime(2027, 3, 15, 8))
+    monkeypatch.setattr(scenario.smhi, "forecast", lambda: {"days": [{"date": "2027-03-16", "summit_gust_ms": 30}]})
+    days = client.get("/api/week").json()["days"]
+    assert [d["date"] for d in days] == [(today + scenario.timedelta(days=i)).isoformat() for i in range(7)]
+    calm, storm = days[0], days[1]
+    assert calm["summit_gust_ms"] is None and calm["stopped"] == []
+    assert "Gondolen" in storm["stopped"] and storm["zones"]["village"] > calm["zones"]["village"]
+
 def test_live_falls_back_to_the_saved_status(monkeypatch):
     def fail(): raise OSError("SkiStar is down")
     monkeypatch.setattr(scenario.skistar, "fetch_snapshot", fail)

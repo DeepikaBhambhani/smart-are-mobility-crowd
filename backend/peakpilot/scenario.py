@@ -6,7 +6,7 @@ from dataclasses import fields, replace
 from datetime import date, datetime, time, timedelta, timezone
 from functools import lru_cache
 
-from . import demand, mobility
+from . import demand, mobility, smhi
 from .lifts import skistar, synthetic
 from .lifts.models import (
     AREAS, Lift, Status, area_availability, latest_snapshot, load_catalog, stockholm_naive,
@@ -132,6 +132,7 @@ def config() -> dict:
     tomorrow = stockholm_naive().date() + timedelta(days=1)
     wind = synthetic.Assumptions()
     return {
+        "today": stockholm_naive().date().isoformat(),
         "season": {"start": synthetic.SEASON_START.isoformat(), "end": synthetic.SEASON_END.isoformat()},
         "high_zone_start": synthetic.HIGH_ZONE_START.isoformat(),
         "default_date": min(max(tomorrow, synthetic.SEASON_START), synthetic.SEASON_END).isoformat(),
@@ -141,6 +142,37 @@ def config() -> dict:
         "wind_stop_ms": wind.wind_stop_ms,
         "zones": [{k: z[k] for k in ("id", "en", "sv")} for z in mobility.load_data()["zones"]],
     }
+
+
+def week() -> dict:
+    """How busy the next seven days look, today included, with the lifts the wind may stop.
+    Uses Skistar's saved status for today when there is one."""
+    today = stockholm_naive().date()
+    try:
+        winds = {d["date"]: d["summit_gust_ms"] for d in smhi.forecast()["days"]}
+    except OSError:
+        winds = {}
+    saved = latest_snapshot()
+    live = live_state() if saved and saved.fetched_at[:10] == today.isoformat() else None
+    days = []
+    for offset in range(7):
+        day = today + timedelta(days=offset)
+        if not synthetic.SEASON_START <= day <= synthetic.SEASON_END:
+            continue
+        real = live if offset == 0 else None
+        gust = real["gust_ms"] if real else winds.get(day.isoformat())
+        result = build_scenario(day, gust or 0, tuple(real["closed"]) if real else ())
+        days.append({
+            "date": day.isoformat(),
+            "live": bool(real),
+            "summit_gust_ms": real["observed_gust_ms"] if real else gust,
+            "stopped": [
+                x["name"] for a in result["areas"] for x in a["lifts"]
+                if x["status"] != Status.OPEN.value and x["reason"] in ("wind", "other")
+            ],
+            "zones": {z["zone"]: max(h["index"] for h in z["hours"]) for z in result["mobility"]["zones"]},
+        })
+    return {"days": days}
 
 
 def live_state(refresh: bool = False) -> dict:

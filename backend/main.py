@@ -52,6 +52,10 @@ def get_scenario(request: Request):
     except ValueError as error:
         raise HTTPException(400, str(error)) from None
 
+@app.get("/api/week")
+def week():
+    return scenario.week()
+
 @app.get("/api/live")
 def live(refresh: bool = False):
     """Latest lift status from SkiStar's public pages, fetched at most every 10 minutes."""

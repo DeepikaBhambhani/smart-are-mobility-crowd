@@ -11,7 +11,7 @@ const TOPICS = [
 ];
 const PAGE_TOPIC = { mobility: 'seats', crowd: 'busy' };
 
-export function reply(question, { scenario, zone, zoneName, page, lang = 'en' }) {
+export function reply(question, { scenario, zone, zoneName, page, real = false, lang = 'en' }) {
   const s = (en, sv) => (lang === 'sv' ? sv : en);
   const topic = TOPICS.find(([, words]) => words.test(question))?.[0] ?? PAGE_TOPIC[page];
   if (topic === 'seats') {
@@ -31,8 +31,10 @@ export function reply(question, { scenario, zone, zoneName, page, lang = 'en' })
   if (topic === 'lifts') {
     const { lifts_open: open, lifts_expected: all } = scenario.all;
     const stopped = scenario.areas.flatMap(a => a.lifts).filter(l => ['wind', 'other', 'technical'].includes(l.reason)).map(l => l.name);
-    return s(`${open} of ${all} lifts are running.`, `${open} av ${all} liftar är igång.`)
-      + (stopped.length ? s(` Stopped: ${stopped.join(', ')}.`, ` Står still: ${stopped.join(', ')}.`) : '');
+    return (real ? s(`${open} of ${all} lifts are running.`, `${open} av ${all} liftar är igång.`)
+      : s(`${open} of ${all} lifts should run.`, `${open} av ${all} liftar väntas gå.`))
+      + (stopped.length ? real ? s(` Stopped: ${stopped.join(', ')}.`, ` Står still: ${stopped.join(', ')}.`)
+        : s(` May stop: ${stopped.join(', ')}.`, ` Kan stå still: ${stopped.join(', ')}.`) : '');
   }
   const { headline, action } = advise(toForecast(zone), 'visitor', lang);
   return `${zoneName}: ${headline}. ${action}.`;

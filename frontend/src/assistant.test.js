@@ -17,8 +17,9 @@ const context = {
 
 test('answers from the numbers on the page', () => {
   assert.match(reply('Are there enough seats?', context), /54 seats short.*2 more departures/);
-  assert.equal(reply('Which lifts are stopped?', context), '40 of 41 lifts are running. Stopped: Gondolen.');
-  assert.match(reply('Staff for lunch?', context), /^High zone restaurant: No lifts run here/);
+  assert.equal(reply('Which lifts are stopped?', { ...context, real: true }), '40 of 41 lifts are running. Stopped: Gondolen.');
+  assert.equal(reply('Which lifts are stopped?', context), '40 of 41 lifts should run. May stop: Gondolen.');
+  assert.match(reply('Staff for lunch?', context), /^High zone restaurant: No lifts expected here/);
   assert.equal(reply('När är det lugnt?', { ...context, lang: 'sv' }), 'Åre station area: Väldigt mycket folk klockan 10:00. Kom klockan 08:00.');
 });
 

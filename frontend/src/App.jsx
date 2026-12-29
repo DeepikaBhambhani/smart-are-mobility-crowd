@@ -8,8 +8,9 @@ import Journeys from './components/Journeys.jsx';
 import Lifts from './components/Lifts.jsx';
 import Lunch, { Guesses } from './components/Lunch.jsx';
 import Settings from './components/Settings.jsx';
+import Week from './components/Week.jsx';
 
-const START = { gust: 0, closed: [], weather: 'normal', event: 0, extra: 0, priority: 'time', estimates: {} };
+const START = { weather: 'normal', event: 0, extra: 0, priority: 'time', estimates: {} };
 
 export default function App() {
   const [lang, setLang] = useState('en');
@@ -25,8 +26,9 @@ export default function App() {
   const [failed, setFailed] = useState(false);
   const [live, setLive] = useState(null);
   const [forecast, setForecast] = useState(null);
-  // Follow SMHI's wind until someone sets it by hand or loads today's lifts.
-  const [followForecast, setFollowForecast] = useState(true);
+  const [week, setWeek] = useState(null);
+  // Wind for a "what if", or null to follow SkiStar and SMHI.
+  const [whatIf, setWhatIf] = useState(null);
 
   const t = (en, sv) => (lang === 'sv' ? sv : en);
   const locale = lang === 'sv' ? 'sv-SE' : 'en-GB';
@@ -44,47 +46,39 @@ export default function App() {
     request('/api/forecast').then(setForecast).catch(() => setForecast({ days: [] }));
   }, []);
 
+  // SkiStar decides which lifts run, so today's status always comes from them.
+  useEffect(() => {
+    request('/api/live?refresh=true').then(setLive).catch(() => setLive({}));
+  }, []);
+  useEffect(() => {
+    request('/api/week').then(w => setWeek(w.days)).catch(() => {});
+  }, [live]);
+
+  const isToday = !!config && inputs.date === config.today;
+  const real = isToday && live?.date === inputs.date && whatIf === null;
   const forecastDay = forecast?.days.find(d => d.date === inputs.date);
-  const gust = followForecast ? forecastDay?.summit_gust_ms ?? 0 : inputs.gust;
+  const gust = whatIf ?? (real ? live.gust_ms : forecastDay?.summit_gust_ms ?? 0);
+  const closed = real ? live.closed.join(',') : '';
 
   useEffect(() => {
     if (!inputs.date) return undefined;
     let current = true;
     // A short wait keeps a slider drag from sending a request per step.
     const timer = setTimeout(() => {
-      const { closed, estimates, ...rest } = inputs;
-      request(`/api/scenario?${new URLSearchParams({ ...rest, gust, closed: closed.join(','), ...estimates })}`)
+      const { estimates, ...rest } = inputs;
+      request(`/api/scenario?${new URLSearchParams({ ...rest, gust, closed, ...estimates })}`)
         .then(s => { if (current) { setScenario(s); setFailed(false); } })
         .catch(() => { if (current) setFailed(true); });
     }, 60);
     return () => { current = false; clearTimeout(timer); };
-  }, [inputs, gust]);
+  }, [inputs, gust, closed]);
 
   const change = (name, value) => {
-    if (['date', 'gust', 'closed'].includes(name)) setLive(null);
-    if (name === 'gust') setFollowForecast(false);
-    // Today's stopped lifts say nothing about another day.
-    if (name === 'date' && live?.status === 'done') {
-      setFollowForecast(true);
-      setInputs(i => ({ ...i, date: value, closed: [] }));
-      return;
-    }
+    if (name === 'date') setWhatIf(null);
     setInputs(i => ({ ...i, [name]: value }));
   };
-  const returnToForecast = () => { setLive(null); setFollowForecast(true); };
-  const reset = () => { returnToForecast(); setInputs({ ...START, date: config.default_date }); };
+  const reset = () => { setWhatIf(null); setInputs({ ...START, date: config.default_date }); };
 
-  async function loadLive() {
-    setLive({ status: 'loading' });
-    try {
-      const today = await request('/api/live?refresh=true');
-      setFollowForecast(false);
-      setInputs(i => ({ ...i, date: today.date, gust: today.gust_ms, closed: today.closed }));
-      setLive({ status: 'done', ...today });
-    } catch {
-      setLive({ status: 'error' });
-    }
-  }
   async function signOut() {
     try {
       await request('/api/auth/logout', {});
@@ -109,7 +103,7 @@ export default function App() {
     crowd: [t('High-season planning', 'Planera högsäsongen'), t('See how busy it will be before you staff, shop or travel.', 'Se hur mycket folk det blir innan du bemannar, handlar eller reser.')],
     mobility: [t('Getting around', 'Ta sig runt'), t('See if there are enough shuttle seats, hour by hour.', 'Se om platserna på bussarna räcker, timme för timme.')],
   };
-  const shared = { t, fmt, lang, page, inputs: { ...inputs, gust }, change, scenario, zone, forecastDay, followForecast, forecast };
+  const shared = { t, fmt, lang, page, inputs, change, scenario, zone, gust, real, live, isToday, whatIf, forecast, forecastDay };
 
   return (
     <>
@@ -135,7 +129,7 @@ export default function App() {
           {scenario && <p className="eyebrow">{`${zoneName} · ${date}`}</p>}
           <h1>{pages[page][0]}</h1>
           <p className="intro">{pages[page][1]}</p>
-          <p className="source">{t('The lifts are real, from SkiStar, and the wind forecast is from SMHI. How busy it gets is our estimate, not a count of people. Restaurant and travel numbers are made up for this demo.', 'Liftarna är verkliga och kommer från SkiStar, och vindprognosen kommer från SMHI. Hur mycket folk det blir är vår uppskattning, inte en räkning. Siffrorna för restauranger och resor är påhittade för demon.')}</p>
+          <p className="source">{t('Today\'s lifts come from SkiStar and the wind forecast from SMHI. How busy it gets is our estimate, not a count of people. Restaurant and travel numbers are made up for this demo.', 'Dagens liftar kommer från SkiStar och vindprognosen från SMHI. Hur mycket folk det blir är vår uppskattning, inte en räkning. Siffrorna för restauranger och resor är påhittade för demon.')}</p>
         </div>
       </header>
       <main>
@@ -143,9 +137,10 @@ export default function App() {
           {scenario && (
             <div className="band-grid">
               <Answer {...shared} role={role} setRole={setRole} onTravel={() => { setPage('mobility'); window.scrollTo(0, 0); }} />
-              <Settings {...shared} config={config} zoneId={zoneId} setZoneId={setZoneId} reset={reset} returnToForecast={returnToForecast} live={live} loadLive={loadLive} />
+              <Settings {...shared} config={config} zoneId={zoneId} setZoneId={setZoneId} reset={reset} setWhatIf={setWhatIf} />
             </div>
           )}
+          {scenario && week?.length > 0 && <Week {...shared} days={week} zoneId={zoneId} today={config.today} />}
           {notice && <div className="notice" role="status">{notice}</div>}
           {failed && <div className="notice" role="alert">{t('Cannot reach the server. The numbers may be out of date.', 'Servern svarar inte. Siffrorna kan vara gamla.')}</div>}
         </div></div>

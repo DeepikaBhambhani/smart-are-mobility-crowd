@@ -2,10 +2,10 @@ import React from 'react';
 import { ROLES, advise, liftAdvice } from '../advice.js';
 import { comparison, toForecast } from '../forecast.js';
 
-export default function Answer({ t, lang, page, inputs, forecastDay, followForecast, scenario, zone, role, setRole, onTravel }) {
+export default function Answer({ t, lang, page, inputs, gust, real, whatIf, forecastDay, scenario, zone, role, setRole, onTravel }) {
   const stopped = scenario.mobility.capacity_running < 0.5;
   const atSlopes = zone.zone === 'slopes';
-  const lifts = liftAdvice(scenario, role, lang);
+  const lifts = liftAdvice(scenario, role, lang, real);
   const { headline, action } = stopped && atSlopes ? lifts : advise(toForecast(zone), role, lang);
   const names = { visitor: t('Visitor', 'Besökare'), resident: t('Resident', 'Boende'), business: t('Business', 'Företag') };
   const { lifts_open: open, lifts_expected: expected } = scenario.all;
@@ -13,9 +13,10 @@ export default function Answer({ t, lang, page, inputs, forecastDay, followForec
     { weekday: t('weekday', 'vardag'), weekend: t('weekend', 'helg'), holiday: t('school holiday', 'skollov') }[scenario.mobility.day],
     { snow: t('snow', 'snö'), mild: t('mild weather', 'milt väder') }[inputs.weather],
     inputs.event > 0 && t(`event +${inputs.event}%`, `evenemang +${inputs.event} %`),
-    inputs.gust > 0 && t(`gusts of ${inputs.gust} m/s at the summit`, `byvind ${inputs.gust} m/s på toppen`)
-      + (followForecast && forecastDay ? t(' (SMHI forecast)', ' (SMHI:s prognos)') : ''),
-    t(`${open} of ${expected} lifts running`, `${open} av ${expected} liftar igång`),
+    gust > 0 && t(`gusts of ${gust} m/s at the summit`, `byvind ${gust} m/s på toppen`)
+      + (whatIf !== null ? t(' (what if)', ' (exempel)') : real ? ' (SkiStar)' : forecastDay ? t(' (SMHI forecast)', ' (SMHI:s prognos)') : ''),
+    real ? t(`${open} of ${expected} lifts running`, `${open} av ${expected} liftar igång`)
+      : t(`${open} of ${expected} lifts expected to run`, `${open} av ${expected} liftar väntas gå`),
   ].filter(Boolean);
   return (
     <section className="panel answer">

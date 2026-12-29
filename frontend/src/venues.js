@@ -17,7 +17,7 @@ export function venueText(v, lang = 'en') {
   const prepare = s(`Prepare ${v.plan_covers} lunches instead of ${v.normal_covers}.`, `Förbered ${v.plan_covers} luncher i stället för ${v.normal_covers}.`);
   const plan = {
     seasonal: [s('Closed for the season', 'Stängt för säsongen')],
-    close: [s('No lifts run here', 'Inga liftar går hit'), s(`Stay closed, or open with a small team. ${v.normal_staff} staff can work elsewhere.`, `Håll stängt eller öppna med få i personalen. ${v.normal_staff} personer kan jobba på annat håll.`)],
+    close: [s('No lifts expected here', 'Inga liftar väntas gå hit'), s(`Stay closed, or open with a small team. ${v.normal_staff} staff can work elsewhere.`, `Håll stängt eller öppna med få i personalen. ${v.normal_staff} personer kan jobba på annat håll.`)],
     reduce: [s('Fewer guests', 'Färre gäster'), `${prepare} ${staff}`],
     increase: [s('More guests', 'Fler gäster'), `${prepare} ${staff}`],
     steady: [s('A normal day', 'En vanlig dag'), s(`Prepare ${v.normal_covers} lunches with ${v.normal_staff} staff.`, `Förbered ${v.normal_covers} luncher med ${v.normal_staff} i personalen.`)],

@@ -13,7 +13,7 @@ Made by Deepika Bhambhani, Vijay and Kshyatisekhar Panda at the Smart Åre Hacka
 | High-season planning | Pick visitor, resident or business and get the busiest hours and what to do. Businesses also see lunch guests, food and staff for five example restaurants |
 | Getting around | Seats needed and seats available each hour, how many extra shuttles would help, and ways to travel |
 
-Pick a date, a wind speed or a lift to stop, and every page updates. The button "Use today's lifts from SkiStar" loads the current lift status. The app is in English and Swedish.
+Pick one of the next 7 days or any date in the season, and every page updates. SkiStar runs the lifts, so today's lift status always comes from them and nobody can change it in the app. For later days the app only says which lifts may stop, based on SMHI's wind. "What if" shows a strong wind or a storm as an example. The app is in English and Swedish.
 
 ## What is real
 
@@ -66,7 +66,7 @@ cd frontend && npm test && npm run build
 
 - Visitors per hour = area baseline × hour × day × weather × event.
 - 45% of visitors need a shuttle seat. Each extra shuttle adds 45 seats.
-- A lift stops when the gust that reaches it passes the limit for its type.
+- On later days, a lift may stop when the gust that reaches it passes the limit for its type.
 - When lifts in Åre By and Högzon stop, the ski area loses visitors and the village gains some of them.
 
 The code is in `backend/peakpilot`. Lift tools: `python -m backend.peakpilot.lifts --help`.
@@ -77,6 +77,7 @@ The code is in `backend/peakpilot`. Lift tools: `python -m backend.peakpilot.lif
 |---|---|---|
 | GET | /api/config | Areas, season dates and the guesses |
 | GET | /api/scenario | All numbers for a date, wind and closed lifts |
+| GET | /api/week | How busy the next seven days look and which lifts may stop |
 | GET | /api/forecast | SMHI's wind forecast by day, loaded at most once an hour |
 | GET | /api/live | Latest SkiStar status. `refresh=true` loads a new one, at most every 10 minutes |
 | POST | /api/chat | Assistant for signed in users |

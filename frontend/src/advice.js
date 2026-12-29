@@ -31,16 +31,17 @@ export function busyWindows(forecast) {
 }
 
 // When the big lifts by the village stand still, the hours matter less than where to go.
-export function liftAdvice(scenario, role, lang = 'en') {
+// Only SkiStar knows for sure, so without their status a lift "may" stop.
+export function liftAdvice(scenario, role, lang = 'en', real = false) {
   const sv = lang === 'sv';
   const best = scenario.areas
     .filter(a => ['bjornen', 'duved'].includes(a.key) && a.lifts_open)
     .sort((a, b) => b.lifts_open / b.lifts_expected - a.lifts_open / a.lifts_expected)[0];
   const elsewhere = best && (sv
-    ? `${best.name} har ${best.lifts_open} av ${best.lifts_expected} liftar igång`
-    : `${best.name} has ${best.lifts_open} of ${best.lifts_expected} lifts running`);
+    ? `${best.name} ${real ? 'har' : 'väntas ha'} ${best.lifts_open} av ${best.lifts_expected} liftar igång`
+    : `${best.name} ${real ? 'has' : 'should have'} ${best.lifts_open} of ${best.lifts_expected} lifts running`);
   return {
-    headline: sv ? 'De stora liftarna vid Åre by står still' : 'The big lifts by Åre village are stopped',
+    headline: sv ? `De stora liftarna vid Åre by ${real ? 'står' : 'kan stå'} still` : `The big lifts by Åre village ${real ? 'are stopped' : 'may stop'}`,
     action: {
       visitor: elsewhere ? (sv ? `Åk någon annanstans: ${elsewhere}` : `Ski somewhere else: ${elsewhere}`) : (sv ? 'Vänta med skidåkningen' : 'Wait with the skiing'),
       resident: sv ? 'Räkna med mer folk i byn' : 'Expect more people in the village',

@@ -2,14 +2,14 @@ import React, { useState } from 'react';
 import { request } from '../api.js';
 import { reply } from '../assistant.js';
 
-export default function Assistant({ t, lang, page, scenario, zone, zoneName, signedIn, onExpired }) {
+export default function Assistant({ t, lang, page, scenario, zone, zoneName, real, signedIn, onExpired }) {
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
   const [busy, setBusy] = useState(false);
 
   async function ask(e) {
     e.preventDefault();
-    const local = reply(question, { scenario, zone, zoneName, page, lang });
+    const local = reply(question, { scenario, zone, zoneName, page, real, lang });
     if (!signedIn) { setAnswer(local); return; }
     setBusy(true);
     try {
