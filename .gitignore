@@ -17,3 +17,6 @@ runtime-data/
 
 # Lift status saved while the app runs
 data/snapshots/skistar_*.json
+
+# Written by: python -m backend.peakpilot.lifts generate
+data/synthetic/
