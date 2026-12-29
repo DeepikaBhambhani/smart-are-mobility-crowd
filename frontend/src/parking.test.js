@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fullFrom, hasTimetable, parkingAdvice } from './parking.js';
+import { fullFrom, fullWindows, hasTimetable, parkingAdvice } from './parking.js';
 
 const PROFILE = [55, 80, 100, 95];
 const day = (level, { date = '2026-12-30', running = 1 } = {}) => ({
@@ -42,4 +42,26 @@ test('never gives bus times outside the timetable', () => {
   assert.equal(hasTimetable('2027-03-13'), true);
   assert.equal(hasTimetable('2027-03-14'), false);
   assert.doesNotMatch(parkingAdvice(day(130, { date: '2027-03-26' }), 'visitor').action, /702/);
+});
+
+test('full hours are joined into windows', () => {
+  const zone = (id, list) => ({ zone: id, hours: list.map(([hour, index]) => ({ hour, index })) });
+  const zones = [
+    zone('station', [['08:00', 150]]),
+    zone('village', [
+      ['09:00', 100],
+      ['10:00', 120],
+      ['11:00', 90],
+      ['15:00', 101],
+    ]),
+    zone('slopes', [
+      ['10:00', 100],
+      ['11:00', 99],
+    ]),
+  ];
+  assert.deepEqual(fullWindows(zones), [
+    ['09:00', '11:00'],
+    ['15:00', '16:00'],
+  ]);
+  assert.deepEqual(fullWindows([zone('village', [['09:00', 99]])]), []);
 });

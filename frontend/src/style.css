@@ -526,6 +526,12 @@ details.panel > summary {
 details[open] > summary {
   margin-bottom: 14px;
 }
+.stop-lift {
+  margin-top: 18px;
+}
+.stop-lift .field {
+  margin-bottom: 10px;
+}
 .more {
   margin-top: 18px;
 }

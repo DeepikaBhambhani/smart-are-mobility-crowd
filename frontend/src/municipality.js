@@ -1,7 +1,7 @@
 // What the municipality can do on a busy day. The tasks are our suggestions.
 import { busyWindows } from './advice.js';
 import { toForecast } from './forecast.js';
-import { fullFrom } from './parking.js';
+import { fullFrom, fullWindows, hasTimetable } from './parking.js';
 
 export function municipalityPlan(scenario, lang = 'en', real = false) {
   const s = (en, sv) => (lang === 'sv' ? sv : en);
@@ -35,6 +35,21 @@ export function municipalityPlan(scenario, lang = 'en', real = false) {
         `Visa bilister till gratisparkeringen i Duved och Tegefjäll före ${full}.`,
       ),
     );
+  if (full) {
+    // Drivers sent to Duved and Tegefjäll need a seat on the bus back to the lifts.
+    const times = fullWindows(scenario.mobility.zones)
+      .map(w => w.join(s(' to ', ' till ')))
+      .join(s(' and ', ' och '));
+    const bus = hasTimetable(scenario.date)
+      ? s('extra departures on ski bus 702', 'extra avgångar på skidbuss 702')
+      : s('extra ski buses', 'extra skidbussar');
+    tasks.push(
+      s(
+        `Plan ${bus} from Duved and Tegefjäll, ${times}, when parking in the village may be full.`,
+        `Planera ${bus} från Duved och Tegefjäll, klockan ${times}, när parkeringen i byn kan vara full.`,
+      ),
+    );
+  }
   if (scenario.day.travel)
     tasks.push(
       s(

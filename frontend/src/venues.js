@@ -17,6 +17,9 @@ const VENUES = {
   duved: ['Duved café', 'Café i Duved', 'Duved village', 'Duveds by'],
 };
 
+// The area each example restaurant is in. Björnen and Duved have no crowd forecast yet.
+export const VENUE_ZONE = { summit: 'slopes', midmountain: 'slopes', village: 'village' };
+
 export function venueText(v, lang = 'en') {
   const sv = lang === 'sv';
   const s = (en, swedish) => (sv ? swedish : en);

@@ -17,10 +17,10 @@ Built at the [Smart Åre Hackathon](https://2hero.dev/hackathons/smart-are-hacka
 **High-season planning.** Choose who you are and a day. You get the busiest hours and what to do about them.
 
 - **Visitors and residents** see when to go and where to park.
-- **My business** gets a lunch plan for one restaurant: guests, staff and food. There are five examples to choose from.
-- **Municipality** sees all areas and all restaurants at once, with a short list of things to do.
+- **My business** gets a lunch plan for one restaurant: guests, staff and food. There are five examples to choose from, and the crowd forecast follows the area the restaurant is in.
+- **Municipality** sees all areas and all restaurants at once, with a short list of things to do, such as when to plan extra ski buses.
 
-"What if" shows the same day with strong wind or a storm. This is what the municipality sees when a storm may stop the big lifts:
+"What if" shows the same day with strong wind or a storm, or with lifts you stop yourself. This is what the municipality sees when a storm may stop the big lifts:
 
 ![The municipality view in a storm](docs/municipality.png)
 

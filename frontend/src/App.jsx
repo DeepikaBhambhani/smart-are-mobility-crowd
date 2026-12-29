@@ -13,6 +13,7 @@ import Parking from './components/Parking.jsx';
 import Settings from './components/Settings.jsx';
 import Week from './components/Week.jsx';
 import { useScenario } from './useScenario.js';
+import { VENUE_ZONE } from './venues.js';
 
 // The question box, and the sign in it needs for Berget AI, are off unless switched on.
 const QUESTIONS = import.meta.env.VITE_QUESTIONS === 'on';
@@ -27,6 +28,16 @@ export default function App() {
   const [zoneId, setZoneId] = useState('village');
   const data = useScenario();
   const { config, scenario, week } = data;
+
+  // A business sees the crowd forecast for the area it is in.
+  const chooseVenue = id => {
+    setVenueId(id);
+    if (VENUE_ZONE[id]) setZoneId(VENUE_ZONE[id]);
+  };
+  const chooseRole = r => {
+    setRole(r);
+    if (r === 'business' && VENUE_ZONE[venueId]) setZoneId(VENUE_ZONE[venueId]);
+  };
 
   const t = (en, sv) => (lang === 'sv' ? sv : en);
   const locale = lang === 'sv' ? 'sv-SE' : 'en-GB';
@@ -96,8 +107,14 @@ export default function App() {
           <div className="shell">
             {scenario && (
               <div className="band-grid">
-                <Answer {...shared} setRole={setRole} />
-                <Settings {...shared} zoneId={zoneId} setZoneId={setZoneId} />
+                <Answer {...shared} setRole={chooseRole} />
+                <Settings
+                  {...shared}
+                  zoneId={zoneId}
+                  setZoneId={setZoneId}
+                  venueId={venueId}
+                  setVenueId={chooseVenue}
+                />
               </div>
             )}
             {scenario && week?.length > 0 && (
@@ -120,7 +137,7 @@ export default function App() {
         </div>
         {scenario && (
           <div className="shell body">
-            {staffing && <Lunch {...shared} venueId={venueId} setVenueId={setVenueId} />}
+            {staffing && <Lunch {...shared} venueId={venueId} />}
             {role === 'municipality' && <Municipality {...shared} />}
             <Parking {...shared} />
             <HourlyFlow {...shared} />

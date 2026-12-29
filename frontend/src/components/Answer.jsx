@@ -9,6 +9,7 @@ export default function Answer({
   gust,
   real,
   whatIf,
+  stops,
   forecastDay,
   scenario,
   zone,
@@ -40,6 +41,11 @@ export default function Answer({
             : forecastDay
               ? t(' (SMHI forecast)', ' (SMHI:s prognos)')
               : ''),
+    stops.length > 0 &&
+      t(
+        `${stops.length} ${stops.length === 1 ? 'lift' : 'lifts'} stopped by you (what if)`,
+        `${stops.length} ${stops.length === 1 ? 'lift' : 'liftar'} stoppade av dig (exempel)`,
+      ),
     real
       ? t(`${open} of ${expected} lifts running`, `${open} av ${expected} liftar igång`)
       : t(`${open} of ${expected} lifts expected to run`, `${open} av ${expected} liftar väntas gå`),
