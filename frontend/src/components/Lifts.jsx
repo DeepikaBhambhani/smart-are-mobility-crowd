@@ -1,4 +1,4 @@
-export default function Lifts({ t, scenario, date, real, live, config, isToday }) {
+export default function Lifts({ t, scenario, date, real, live, config, isToday, stops }) {
   const { lifts_open: open, lifts_expected: expected } = scenario.all;
   const stopped = real ? t('Stopped', 'Står still') : t('May stop', 'Kan stå still');
   const states = {
@@ -54,7 +54,9 @@ export default function Lifts({ t, scenario, date, real, live, config, isToday }
                   <span>
                     {l.code} {l.name.replace(`${l.code} `, '')}
                   </span>
-                  <span className={`risk ${l.status === 'open' ? 'ok' : 'high'}`}>{states[l.reason]}</span>
+                  <span className={`risk ${l.status === 'open' ? 'ok' : 'high'}`}>
+                    {stops.includes(l.lift_id) ? t('Stopped by you', 'Stoppad av dig') : states[l.reason]}
+                  </span>
                 </li>
               ))}
             </ul>

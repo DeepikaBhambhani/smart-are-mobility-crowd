@@ -1,5 +1,4 @@
 import { venueText } from '../venues.js';
-import Select from './Select.jsx';
 import Stats from './Stats.jsx';
 
 const ESTIMATES = {
@@ -50,27 +49,19 @@ export function Guesses({ t, inputs, change, config }) {
 }
 
 // The plan for one business. The municipality sees all of them in Municipality.jsx.
-export default function Lunch({ t, fmt, lang, scenario, venueId, setVenueId }) {
+export default function Lunch({ t, fmt, lang, scenario, venueId }) {
   const venue = scenario.venues.find(v => v.venue_id === venueId);
-  const { place, headline, lines } = venueText(venue, lang);
+  const { name, place, headline, lines } = venueText(venue, lang);
   return (
     <>
       <div className="section-heading">
         <h2>{t('Staff and stock for lunch', 'Personal och varor till lunch')}</h2>
         <p className="muted">
           {t(
-            'The plan for one business. The five to choose from are examples.',
-            'Planen för ett företag. De fem du kan välja mellan är exempel.',
+            'The plan for the business you chose at the top. The five to choose from are examples.',
+            'Planen för företaget du valde högst upp. De fem du kan välja mellan är exempel.',
           )}
         </p>
-      </div>
-      <div className="pick">
-        <Select
-          label={t('My business', 'Mitt företag')}
-          value={venueId}
-          onChange={setVenueId}
-          options={scenario.venues.map(v => [v.venue_id, venueText(v, lang).name])}
-        />
       </div>
       <Stats
         items={[
@@ -95,7 +86,9 @@ export default function Lunch({ t, fmt, lang, scenario, venueId, setVenueId }) {
         ]}
       />
       <section className="panel">
-        <p className="muted">{place}</p>
+        <p className="muted">
+          {name} · {place}
+        </p>
         <h3>{headline}</h3>
         {lines.map(line => (
           <p key={line}>{line}</p>

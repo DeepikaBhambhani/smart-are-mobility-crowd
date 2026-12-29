@@ -1,3 +1,4 @@
+import { VENUE_ZONE, venueText } from '../venues.js';
 import Select from './Select.jsx';
 
 function Range({ label, unit = '', max, step = 1, value, onChange }) {
@@ -20,9 +21,8 @@ function Range({ label, unit = '', max, step = 1, value, onChange }) {
   );
 }
 
-function sourceText({ live, real, isToday, whatIf, forecast, forecastDay, t }) {
-  if (whatIf !== null)
-    return t('This is a what if, not a forecast.', 'Det här är ett exempel, inte en prognos.');
+function sourceText({ live, real, isToday, trying, forecast, forecastDay, t }) {
+  if (trying) return t('This is a what if, not a forecast.', 'Det här är ett exempel, inte en prognos.');
   if (real) {
     const [, time] = live.fetched_at.slice(0, 16).split('T');
     const gust = live.observed_gust_ms;
@@ -75,6 +75,13 @@ function sourceText({ live, real, isToday, whatIf, forecast, forecastDay, t }) {
 
 export default function Settings(props) {
   const { t, lang, inputs, change, config, zoneId, setZoneId, reset, whatIf, setWhatIf } = props;
+  const { role, scenario, venueId, setVenueId, stops, toggleStop } = props;
+  const lifts = scenario.areas.flatMap(a => a.lifts.map(l => ({ ...l, area: a.name })));
+  // Only lifts that would run can be stopped.
+  const running = scenario.areas
+    .map(a => [a.name, a.lifts.filter(l => l.status === 'open')])
+    .filter(([, list]) => list.length);
+  const label = l => `${l.code} ${l.name.replace(`${l.code} `, '')}`;
   return (
     <section className="panel">
       <div className="panel-head">
@@ -83,6 +90,27 @@ export default function Settings(props) {
           {t('Reset', 'Återställ')}
         </button>
       </div>
+      {role === 'business' && (
+        <>
+          <Select
+            label={t('My business', 'Mitt företag')}
+            value={venueId}
+            onChange={setVenueId}
+            options={scenario.venues.map(v => [v.venue_id, venueText(v, lang).name])}
+          />
+          <p className="muted">
+            {VENUE_ZONE[venueId]
+              ? t(
+                  'The area follows your business. You can still look at another one.',
+                  'Området följer ditt företag. Du kan ändå titta på ett annat.',
+                )
+              : t(
+                  'We have no crowd forecast for Björnen or Duved yet. Choose the area you want to follow.',
+                  'Vi har ingen besöksprognos för Björnen eller Duved än. Välj det område du vill följa.',
+                )}
+          </p>
+        </>
+      )}
       <div className="quick-grid">
         <Select
           label={t('Area', 'Område')}
@@ -122,6 +150,40 @@ export default function Settings(props) {
             {label}
           </button>
         ))}
+      </div>
+      <div className="stop-lift">
+        <label className="field">
+          {t('What if a lift stops', 'Tänk om en lift står still')}
+          <select value="" onChange={e => e.target.value && toggleStop(e.target.value)}>
+            <option value="">{t('Choose a lift to stop', 'Välj en lift att stoppa')}</option>
+            {running.map(([area, list]) => (
+              <optgroup key={area} label={area}>
+                {list.map(l => (
+                  <option key={l.lift_id} value={l.lift_id}>
+                    {label(l)}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        {stops.length > 0 && (
+          <div className="run-row">
+            {lifts
+              .filter(l => stops.includes(l.lift_id))
+              .map(l => (
+                <button
+                  key={l.lift_id}
+                  className="lang"
+                  aria-pressed="true"
+                  aria-label={t(`Start ${label(l)} again`, `Starta ${label(l)} igen`)}
+                  onClick={() => toggleStop(l.lift_id)}
+                >
+                  {label(l)} ✕
+                </button>
+              ))}
+          </div>
+        )}
       </div>
       <details className="more">
         <summary>{t('More options', 'Fler val')}</summary>

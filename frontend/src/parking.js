@@ -18,6 +18,24 @@ export function fullFrom(zones) {
   return hours.sort()[0] ?? null;
 }
 
+// Runs of hours when parking may be full, as [start, end] times.
+export function fullWindows(zones) {
+  const hours = [
+    ...new Set(
+      zones
+        .filter(z => z.zone !== 'station')
+        .flatMap(z => z.hours.filter(h => h.index >= FULL_AT).map(h => Number(h.hour.slice(0, 2)))),
+    ),
+  ].sort((a, b) => a - b);
+  const time = h => `${String(h).padStart(2, '0')}:00`;
+  const windows = [];
+  for (const h of hours) {
+    if (windows.length && windows.at(-1)[1] === h) windows.at(-1)[1] = h + 1;
+    else windows.push([h, h + 1]);
+  }
+  return windows.map(w => w.map(time));
+}
+
 export function parkingAdvice(scenario, role, lang = 'en') {
   const s = (en, sv) => (lang === 'sv' ? sv : en);
   const full = fullFrom(scenario.mobility.zones);

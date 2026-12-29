@@ -16,6 +16,8 @@ export function useScenario() {
   const [week, setWeek] = useState(null);
   // Wind for a "what if", or null to follow SkiStar and SMHI.
   const [whatIf, setWhatIf] = useState(null);
+  // Lifts stopped by hand for a "what if", as lift ids.
+  const [stops, setStops] = useState([]);
 
   useEffect(() => {
     request('/api/config')
@@ -43,10 +45,13 @@ export function useScenario() {
   }, [live]);
 
   const isToday = !!config && inputs.date === config.today;
-  const real = isToday && live?.date === inputs.date && whatIf === null;
+  const liveDay = isToday && live?.date === inputs.date && whatIf === null;
+  const trying = whatIf !== null || stops.length > 0;
+  const real = liveDay && !trying;
   const forecastDay = forecast?.days.find(d => d.date === inputs.date);
-  const gust = whatIf ?? (real ? live.gust_ms : (forecastDay?.summit_gust_ms ?? 0));
-  const closed = real ? live.closed.join(',') : '';
+  const gust = whatIf ?? (liveDay ? live.gust_ms : (forecastDay?.summit_gust_ms ?? 0));
+  // Stopping a lift by hand today keeps what SkiStar already reports as stopped.
+  const closed = [...(liveDay ? live.closed : []), ...stops].join(',');
 
   useEffect(() => {
     if (!inputs.date) return undefined;
@@ -72,13 +77,18 @@ export function useScenario() {
   }, [inputs, gust, closed]);
 
   const change = (name, value) => {
-    if (name === 'date') setWhatIf(null);
+    if (name === 'date') {
+      setWhatIf(null);
+      setStops([]);
+    }
     setInputs(i => ({ ...i, [name]: value }));
   };
   const reset = () => {
     setWhatIf(null);
+    setStops([]);
     setInputs({ ...START, date: config.default_date });
   };
+  const toggleStop = id => setStops(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id]));
 
   return {
     config,
@@ -96,5 +106,8 @@ export function useScenario() {
     week,
     whatIf,
     setWhatIf,
+    stops,
+    toggleStop,
+    trying,
   };
 }
