@@ -78,7 +78,7 @@ export default function Settings(props) {
   return (
     <section className="panel">
       <div className="panel-head">
-        <h2>{t('Choose a day', 'Välj en dag')}</h2>
+        <h2>{t('Choose area and day', 'Välj område och dag')}</h2>
         <button className="lang" onClick={reset}>
           {t('Reset', 'Återställ')}
         </button>

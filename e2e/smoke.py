@@ -21,6 +21,7 @@ with sync_playwright() as p:
     page.get_by_role("cell", name="08:00").wait_for()
     page.get_by_role("button", name="Visitor").click()
     page.get_by_label("Area").select_option("slopes")
+    page.get_by_role("heading", name="Crowd forecast: Ski access area").wait_for()
     page.get_by_role("heading", name="The big lifts by Åre village may stop").wait_for()
     page.get_by_role("link", name="Parking and roads").click()
     page.get_by_role("heading", name="Parking and roads").wait_for()

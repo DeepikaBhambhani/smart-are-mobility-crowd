@@ -11,6 +11,7 @@ export default function Answer({
   forecastDay,
   scenario,
   zone,
+  zoneName,
   role,
   setRole,
 }) {
@@ -54,7 +55,9 @@ export default function Answer({
           </button>
         ))}
       </div>
-      <h3>{t('Crowd forecast', 'Besöksprognos')}</h3>
+      <h3>
+        {t('Crowd forecast', 'Besöksprognos')}: {zoneName}
+      </h3>
       <div aria-live="polite">
         <h2>{headline}</h2>
         <p>{comparison(toForecast(zone), lang)}</p>

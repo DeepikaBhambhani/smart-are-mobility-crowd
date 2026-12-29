@@ -844,6 +844,9 @@ footer p {
   .panel {
     padding: 20px;
   }
+  .panel-head h2 {
+    font-size: 22px;
+  }
   .role-row {
     gap: 6px;
   }
