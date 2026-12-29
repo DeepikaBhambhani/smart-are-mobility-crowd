@@ -1,6 +1,6 @@
 import Mountains from './Mountains.jsx';
 
-export default function Header({ t, lang, switchLang, user, signIn, signOut, eyebrow }) {
+export default function Header({ t, lang, switchLang, accounts, user, signIn, signOut, eyebrow }) {
   return (
     <header className="hero">
       <Mountains />
@@ -21,13 +21,9 @@ export default function Header({ t, lang, switchLang, user, signIn, signOut, eye
               {user.username}
             </span>
           )}
-          {user ? (
-            <button className="lang" onClick={signOut}>
-              {t('Sign out', 'Logga ut')}
-            </button>
-          ) : (
-            <button className="lang" onClick={signIn}>
-              {t('Sign in', 'Logga in')}
+          {accounts && (
+            <button className="lang" onClick={user ? signOut : signIn}>
+              {user ? t('Sign out', 'Logga ut') : t('Sign in', 'Logga in')}
             </button>
           )}
           <button

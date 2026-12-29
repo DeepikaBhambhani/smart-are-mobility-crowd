@@ -1,4 +1,5 @@
-"""Tests sign up and sign in. Start the backend with a throwaway AUTH_DB_PATH and `npm run dev` first."""
+"""Tests sign up and sign in. Start the backend with a throwaway AUTH_DB_PATH, and
+`npm run dev` with VITE_QUESTIONS=on, first."""
 
 import os
 import secrets
@@ -10,7 +11,7 @@ with sync_playwright() as p:
     page = browser.new_page()
     user = "test-" + secrets.token_hex(5)
     password = secrets.token_urlsafe(24)
-    page.goto("http://localhost:5173/")
+    page.goto(os.getenv("APP_URL", "http://localhost:5173/"))
     page.get_by_role("button", name="Sign in").click()
     page.get_by_role("button", name="New here? Create an account").click()
     page.locator(".auth-form input").nth(0).fill(user)

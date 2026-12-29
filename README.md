@@ -12,7 +12,7 @@ Built at the [Smart Åre Hackathon](https://2hero.dev/hackathons/smart-are-hacka
 
 **Parking and roads.** When parking in Åre village may be full, where it is free, which ski bus to take and when the last one goes back. It also points out the days when many people arrive or go home.
 
-The app is in English and Swedish, and nobody has to sign in.
+The app is in English and Swedish. You do not need an account.
 
 ## Where the numbers come from
 
@@ -88,7 +88,7 @@ e2e/               browser checks
 
 ## Berget AI
 
-"Ask a question" answers from the numbers on the page. For signed in users it can use Berget AI instead. Set `AI_MODE=berget` and the other values in [.env.example](.env.example).
+The page has a question box that is switched off. Run the frontend with `VITE_QUESTIONS=on` to show it, together with sign in. It answers from the numbers on the page, and for signed in users it can use Berget AI instead. Set `AI_MODE=berget` and the other values in [.env.example](.env.example).
 
 The backend only accepts these calls through a gateway that adds the header `X-Internal-Gateway-Token`. The included nginx removes that header, so you need your own gateway in front. We have only tested this with a fake reply.
 

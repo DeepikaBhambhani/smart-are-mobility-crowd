@@ -10,6 +10,8 @@ with sync_playwright() as p:
     page.goto("http://localhost:5173/")
     page.get_by_role("heading", name="High-season planning", exact=True).wait_for()
     page.get_by_role("heading", name="The next 7 days").wait_for()
+    assert page.get_by_role("button", name="Sign in").count() == 0
+    assert page.get_by_role("heading", name="Ask a question").count() == 0
     page.get_by_role("button", name="Business").click()
     page.get_by_role("button", name="Storm").click()
     page.get_by_text("The big lifts by Åre village may stop").wait_for()

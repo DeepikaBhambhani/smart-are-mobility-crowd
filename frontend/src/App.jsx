@@ -12,6 +12,9 @@ import Settings from './components/Settings.jsx';
 import Week from './components/Week.jsx';
 import { useScenario } from './useScenario.js';
 
+// The question box, and the sign in it needs for Berget AI, are off unless switched on.
+const QUESTIONS = import.meta.env.VITE_QUESTIONS === 'on';
+
 export default function App() {
   const [lang, setLang] = useState('en');
   const [user, setUser] = useState(null);
@@ -32,6 +35,7 @@ export default function App() {
   }, [lang]);
   // Nobody has to sign in, so a missing session is not an error.
   useEffect(() => {
+    if (!QUESTIONS) return;
     request('/api/auth/me')
       .then(setUser)
       .catch(() => {});
@@ -78,6 +82,7 @@ export default function App() {
         t={t}
         lang={lang}
         switchLang={switchLang}
+        accounts={QUESTIONS}
         user={user}
         signIn={() => setSigningIn(true)}
         signOut={signOut}
@@ -117,13 +122,15 @@ export default function App() {
             <HourlyFlow {...shared} />
             {staffing && <Guesses {...shared} />}
             <Lifts {...shared} />
-            <Assistant
-              key={lang}
-              {...shared}
-              zoneName={zoneName}
-              signedIn={!!user}
-              onExpired={() => setUser(null)}
-            />
+            {QUESTIONS && (
+              <Assistant
+                key={lang}
+                {...shared}
+                zoneName={zoneName}
+                signedIn={!!user}
+                onExpired={() => setUser(null)}
+              />
+            )}
           </div>
         )}
       </main>
