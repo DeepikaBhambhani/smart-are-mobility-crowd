@@ -21,9 +21,9 @@ export default function Answer({
   const lifts = liftAdvice(scenario, role, lang, real);
   const { headline, action } = stopped && atSlopes ? lifts : advise(toForecast(zone), role, lang);
   const names = {
-    visitor: t('Visitor', 'Besökare'),
-    resident: t('Resident', 'Boende'),
-    business: t('Business', 'Företag'),
+    visitor: t('Visitors and residents', 'Besökare och boende'),
+    business: t('My business', 'Mitt företag'),
+    municipality: t('Municipality', 'Kommunen'),
   };
   const { lifts_open: open, lifts_expected: expected } = scenario.all;
   const reasons = [
@@ -46,9 +46,9 @@ export default function Answer({
   ].filter(Boolean);
   return (
     <section className="panel answer">
-      <div className="role-row" role="group" aria-label={t('I am a', 'Jag är')}>
+      <div className="role-row" role="group" aria-label={t('Show for', 'Visa för')}>
         <span className="muted" aria-hidden="true">
-          {t('I am a', 'Jag är')}
+          {t('Show for', 'Visa för')}
         </span>
         {ROLES.map(r => (
           <button key={r} className="lang" aria-pressed={role === r} onClick={() => setRole(r)}>

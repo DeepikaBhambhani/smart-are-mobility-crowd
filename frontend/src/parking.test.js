@@ -28,7 +28,10 @@ test('each role gets its own advice', () => {
   assert.equal(parkingAdvice(day(80), 'visitor').headline, 'Parking should be fine all day');
   assert.match(parkingAdvice(day(130), 'visitor').action, /^Arrive before 09:00.*ski bus 702$/);
   assert.equal(parkingAdvice(day(130), 'business').action, 'Get deliveries in before 09:00');
-  assert.equal(parkingAdvice(day(130), 'resident', 'sv').action, 'Kör före 09:00, eller låt bilen stå');
+  assert.equal(
+    parkingAdvice(day(130), 'municipality', 'sv').action,
+    'Visa bilister till Duved och Tegefjäll före 09:00',
+  );
 });
 
 test('sends skiers to Duved when the lifts by the village stop', () => {

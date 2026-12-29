@@ -1,4 +1,5 @@
 import { venueText } from '../venues.js';
+import Select from './Select.jsx';
 import Stats from './Stats.jsx';
 
 const ESTIMATES = {
@@ -48,67 +49,58 @@ export function Guesses({ t, inputs, change, config }) {
   );
 }
 
-export default function Lunch({ t, fmt, lang, scenario }) {
-  const { totals, venues } = scenario;
+// The plan for one business. The municipality sees all of them in Municipality.jsx.
+export default function Lunch({ t, fmt, lang, scenario, venueId, setVenueId }) {
+  const venue = scenario.venues.find(v => v.venue_id === venueId);
+  const { place, headline, lines } = venueText(venue, lang);
   return (
     <>
       <div className="section-heading">
         <h2>{t('Staff and stock for lunch', 'Personal och varor till lunch')}</h2>
         <p className="muted">
           {t(
-            'The whole day for five example restaurants, whichever area you choose.',
-            'Hela dagen för fem exempelrestauranger, oavsett vilket område du väljer.',
+            'The plan for one business. The five to choose from are examples.',
+            'Planen för ett företag. De fem du kan välja mellan är exempel.',
           )}
         </p>
+      </div>
+      <div className="pick">
+        <Select
+          label={t('My business', 'Mitt företag')}
+          value={venueId}
+          onChange={setVenueId}
+          options={scenario.venues.map(v => [v.venue_id, venueText(v, lang).name])}
+        />
       </div>
       <Stats
         items={[
           [
-            fmt(totals.predicted_covers),
+            fmt(venue.predicted_covers),
             t(
-              `Lunch guests, normally ${fmt(totals.normal_covers)}`,
-              `Lunchgäster, normalt ${fmt(totals.normal_covers)}`,
+              `Lunch guests, normally ${fmt(venue.normal_covers)}`,
+              `Lunchgäster, normalt ${fmt(venue.normal_covers)}`,
             ),
           ],
           [
-            fmt(totals.elsewhere_covers),
-            t('Guests who need another place for lunch', 'Gäster som behöver äta någon annanstans'),
+            fmt(venue.plan_staff),
+            t(
+              `Staff for lunch, normally ${venue.normal_staff}`,
+              `Personal till lunch, normalt ${venue.normal_staff}`,
+            ),
           ],
           [
-            `${fmt(totals.value_sek)} kr`,
+            `${fmt(venue.value_sek)} kr`,
             t('Saved or earned by following the plan', 'Sparat eller tjänat om planen följs'),
           ],
         ]}
       />
-      <div className="cards venues">
-        {venues.map(v => {
-          const { name, place, headline, lines } = venueText(v, lang);
-          const percent = Math.round(v.change_pct);
-          return (
-            <section className="panel" key={v.venue_id}>
-              <h3>{name}</h3>
-              <p className="muted">{place}</p>
-              <p className="venue-number">
-                <strong>{fmt(v.predicted_covers)}</strong>{' '}
-                {t(`guests, normally ${fmt(v.normal_covers)}`, `gäster, normalt ${fmt(v.normal_covers)}`)}{' '}
-                {percent !== 0 && (
-                  <span className={`risk ${percent < 0 ? 'high' : 'ok'}`}>
-                    {percent > 0 ? '+' : '−'}
-                    {Math.abs(percent)}
-                    {t('%', ' %')}
-                  </span>
-                )}
-              </p>
-              <p>
-                <b>{headline}</b>
-              </p>
-              {lines.map(line => (
-                <p key={line}>{line}</p>
-              ))}
-            </section>
-          );
-        })}
-      </div>
+      <section className="panel">
+        <p className="muted">{place}</p>
+        <h3>{headline}</h3>
+        {lines.map(line => (
+          <p key={line}>{line}</p>
+        ))}
+      </section>
     </>
   );
 }

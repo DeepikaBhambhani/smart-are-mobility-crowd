@@ -66,7 +66,7 @@ test('answers from the numbers on the page', () => {
   assert.match(reply('Staff for lunch?', context), /^High zone restaurant: No lifts expected here/);
   assert.equal(
     reply('När är det lugnt?', { ...context, lang: 'sv' }),
-    'Åre station area: Väldigt mycket folk klockan 10:00. Kom klockan 08:00.',
+    'Åre station area: Väldigt mycket folk klockan 10:00. Åk klockan 08:00.',
   );
 });
 
