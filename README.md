@@ -10,6 +10,8 @@ Built at the [Smart Åre Hackathon](https://2hero.dev/hackathons/smart-are-hacka
 
 **High-season planning.** Choose visitor, resident or business, and a day. You get the busiest hours and what to do about them. Businesses also get a lunch plan for five example restaurants. "What if" shows the same day with strong wind or a storm.
 
+**How we count.** The busy weeks this winter, the rules behind the numbers, and what is real and what is a guess.
+
 **Parking and roads.** When parking in Åre village may be full, where it is free, which ski bus to take and when the last one goes back. It also points out the days when many people arrive or go home.
 
 The app is in English and Swedish. You do not need an account.

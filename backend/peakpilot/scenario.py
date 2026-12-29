@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import fields, replace
 from datetime import date, datetime, time, timedelta
 
+from . import days as calendar
 from . import demand, live, mobility, smhi
 from .clock import stockholm_naive
 from .lifts import rules
@@ -117,9 +118,11 @@ def scenario_from_query(query: dict[str, str]) -> dict:
 
 
 def config() -> dict:
-    tomorrow = stockholm_naive().date() + timedelta(days=1)
+    today = stockholm_naive().date()
+    tomorrow = today + timedelta(days=1)
+    data = mobility.load_data()
     return {
-        "today": stockholm_naive().date().isoformat(),
+        "today": today.isoformat(),
         "season": {"start": rules.SEASON_START.isoformat(), "end": rules.SEASON_END.isoformat()},
         "high_zone_start": rules.HIGH_ZONE_START.isoformat(),
         "default_date": min(max(tomorrow, rules.SEASON_START), rules.SEASON_END).isoformat(),
@@ -127,7 +130,18 @@ def config() -> dict:
             {"name": f.name, "value": f.default, **f.metadata} for f in fields(demand.DemandAssumptions)
         ],
         "wind_stop_ms": rules.WindLimits().wind_stop_ms,
-        "zones": [{k: z[k] for k in ("id", "en", "sv")} for z in mobility.load_data()["zones"]],
+        "zones": [{k: z[k] for k in ("id", "en", "sv")} for z in data["zones"]],
+        "day_levels": {
+            "weekday": calendar.WEEKDAY,
+            "weekend": calendar.WEEKEND,
+            "holiday": calendar.HOLIDAY,
+        },
+        "peak_hours": [
+            hour
+            for hour, share in zip(data["hours"], data["profile"], strict=True)
+            if share == max(data["profile"])
+        ],
+        "holidays": calendar.coming_holidays(today),
     }
 
 

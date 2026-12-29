@@ -1,4 +1,5 @@
 import { ROLES, advise, liftAdvice } from '../advice.js';
+import { openBox } from '../openBox.js';
 import { comparison, toForecast } from '../forecast.js';
 
 export default function Answer({
@@ -69,7 +70,10 @@ export default function Answer({
         )}
       </div>
       <p className="muted">
-        {t('Based on', 'Bygger på')}: {reasons.join(', ')}
+        {t('Based on', 'Bygger på')}: {reasons.join(', ')}.{' '}
+        <a href="#how" onClick={() => openBox('how')}>
+          {t('How we count', 'Så räknar vi')}
+        </a>
       </p>
     </section>
   );

@@ -1,7 +1,7 @@
 from datetime import date, timedelta
 from itertools import pairwise
 
-from backend.peakpilot.days import HOLIDAYS, SPECIAL_DAYS, describe
+from backend.peakpilot.days import HOLIDAYS, SPECIAL_DAYS, coming_holidays, describe
 from backend.peakpilot.lifts.rules import SEASON_END, SEASON_START
 
 
@@ -45,3 +45,12 @@ def test_holidays_are_in_order_without_overlap():
     while day <= SEASON_END:
         assert min(describe(day)["levels"].values()) >= 60
         day += timedelta(days=1)
+
+
+def test_coming_holidays_leave_out_days_that_have_passed():
+    rows = coming_holidays(date(2027, 1, 1))
+    new_year = rows[0]
+    assert (new_year["start"], new_year["end"]) == ("2026-12-26", "2027-01-03")
+    assert new_year["areas"]["village"] == {"low": 117, "high": 130, "busiest": "2027-01-02"}
+    assert len(coming_holidays(date(2026, 12, 1))) == len(HOLIDAYS)
+    assert coming_holidays(date(2027, 4, 10)) == []

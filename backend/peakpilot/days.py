@@ -7,7 +7,7 @@ nobody publishes daily visitor numbers for Åre.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
 # ESTIMATE: how busy a day is, where 100 is a normal weekend day.
 WEEKDAY, WEEKEND, HOLIDAY = 80, 100, 130
@@ -124,3 +124,34 @@ def describe(day: date) -> dict:
         "special": {"en": special.en, "sv": special.sv} if special else None,
         "travel": effect.travel,
     }
+
+
+def coming_holidays(today: date) -> list[dict]:
+    """The holidays that are not over, with the range of levels and the busiest day in each area."""
+    result = []
+    for h in HOLIDAYS:
+        first = max(h.start, today)
+        levels = {
+            day: describe(day)["levels"]
+            for day in (first + timedelta(days=i) for i in range((h.end - first).days + 1))
+        }
+        if not levels:
+            continue
+        areas = {}
+        for area in ("station", "village", "slopes"):
+            busiest = max(levels, key=lambda day: levels[day][area])
+            areas[area] = {
+                "low": min(x[area] for x in levels.values()),
+                "high": levels[busiest][area],
+                "busiest": busiest.isoformat(),
+            }
+        result.append(
+            {
+                "start": h.start.isoformat(),
+                "end": h.end.isoformat(),
+                "en": h.en,
+                "sv": h.sv,
+                "areas": areas,
+            }
+        )
+    return result

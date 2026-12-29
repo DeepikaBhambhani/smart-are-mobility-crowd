@@ -31,6 +31,7 @@ def test_pages_open_without_login():
     client.cookies.clear()
     config = client.get("/api/config").json()
     assert config["zones"][0]["en"] == "Åre station area"
+    assert config["peak_hours"] == ["10:00", "15:00"]
     calm = client.get("/api/scenario", params={"date": "2027-03-16", "gust": 5}).json()
     storm = client.get("/api/scenario", params={"date": "2027-03-16", "gust": 30}).json()
     assert storm["all"]["lifts_open"] < calm["all"]["lifts_open"]

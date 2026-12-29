@@ -1,10 +1,5 @@
+import { openBox } from '../openBox.js';
 import Mountains from './Mountains.jsx';
-
-// The lift list is folded, so a link to it has to open it as well.
-function openLifts() {
-  const list = document.getElementById('lifts');
-  if (list) list.open = true;
-}
 
 export default function Header({ t, lang, switchLang, accounts, user, signIn, signOut, eyebrow }) {
   return (
@@ -21,7 +16,7 @@ export default function Header({ t, lang, switchLang, accounts, user, signIn, si
           <a href="#parking">
             {t('Parking and roads', 'Parkering och vägar')} <span aria-hidden="true">↓</span>
           </a>
-          <a href="#lifts" onClick={openLifts}>
+          <a href="#lifts" onClick={() => openBox('lifts')}>
             {t('Lifts', 'Liftar')} <span aria-hidden="true">↓</span>
           </a>
         </nav>

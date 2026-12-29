@@ -5,6 +5,7 @@ import Assistant from './components/Assistant.jsx';
 import Auth from './components/Auth.jsx';
 import Header from './components/Header.jsx';
 import HourlyFlow from './components/HourlyFlow.jsx';
+import HowWeCount from './components/HowWeCount.jsx';
 import Lifts from './components/Lifts.jsx';
 import Lunch, { Guesses } from './components/Lunch.jsx';
 import Parking from './components/Parking.jsx';
@@ -120,6 +121,7 @@ export default function App() {
             {staffing && <Lunch {...shared} />}
             <Parking {...shared} />
             <HourlyFlow {...shared} />
+            <HowWeCount {...shared} />
             {staffing && <Guesses {...shared} />}
             <Lifts {...shared} />
             {QUESTIONS && (

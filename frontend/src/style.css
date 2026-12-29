@@ -172,6 +172,20 @@ nav a {
 nav a:hover {
   text-decoration-color: #fff;
 }
+.text-link {
+  border: 0;
+  background: none;
+  color: var(--petrol);
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+}
+.reason::first-letter {
+  text-transform: uppercase;
+}
+.count-rules {
+  margin-top: 24px;
+}
 nav span {
   display: inline-block;
   margin-left: 2px;
