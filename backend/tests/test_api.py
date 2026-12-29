@@ -1,0 +1,69 @@
+import pytest
+from fastapi.testclient import TestClient
+from backend.main import app
+from backend import berget
+client = TestClient(app)
+
+@pytest.fixture(autouse=True)
+def signed_in(tmp_path, monkeypatch):
+    monkeypatch.setenv("AUTH_DB_PATH", str(tmp_path / "auth.sqlite3"))
+    monkeypatch.setenv("AUTH_COOKIE_SECURE", "false")
+    monkeypatch.setenv("AUTH_ALLOW_REGISTRATION", "true")
+    client.cookies.clear()
+    r = client.post("/api/auth/register", json={"username":"test-user","password":"fictitious-test-passphrase"})
+    assert r.status_code == 201, r.text
+    yield
+    client.cookies.clear()
+
+
+def test_health(monkeypatch):
+    monkeypatch.setenv("AI_MODE","demo")
+    assert client.get("/health").json()["mode"] == "demo"
+
+def test_dataset():
+    assert len(client.get("/api/demo-data").json()["zones"]) == 3
+
+def test_bilingual_routing(monkeypatch):
+    monkeypatch.setenv("AI_MODE","demo")
+    r=client.post("/api/chat",json={"message":"Hur planerar vi besöksflöden?","language":"sv"})
+    assert r.status_code==200
+    assert r.json()["domain"]=="crowd"
+    assert r.json()["mode"]=="demo"
+    assert "simulerade" in r.json()["answer"]
+
+def test_explicit_domain(monkeypatch):
+    monkeypatch.setenv("AI_MODE","demo")
+    assert client.post("/api/chat",json={"message":"Hello","domain":"mobility"}).json()["domain"]=="mobility"
+
+def test_input_validation():
+    for payload in [{"message":" "},{"message":"x"*2001},{"message":"Hello","domain":"invalid"},{"message":"Hi","language":"de"}]:
+        assert client.post("/api/chat",json=payload).status_code==422
+
+def test_live_requires_gateway(monkeypatch):
+    monkeypatch.setenv("AI_MODE","berget")
+    monkeypatch.setenv("INTERNAL_GATEWAY_TOKEN","test-not-a-real-secret")
+    assert client.post("/api/chat",json={"message":"Hello"}).status_code==403
+
+def test_missing_live_configuration(monkeypatch):
+    monkeypatch.setenv("AI_MODE","berget")
+    monkeypatch.setenv("INTERNAL_GATEWAY_TOKEN","test-not-a-real-secret")
+    monkeypatch.delenv("BERGET_API_KEY",raising=False)
+    assert client.post("/api/chat",json={"message":"Hello"},headers={"x-internal-gateway-token":"test-not-a-real-secret"}).status_code==503
+
+def test_live_mocked(monkeypatch):
+    monkeypatch.setenv("AI_MODE","berget")
+    monkeypatch.setenv("INTERNAL_GATEWAY_TOKEN","test-not-a-real-secret")
+    monkeypatch.setattr(berget,"configured",lambda:True)
+    async def fake(*args): return "Mock provider answer"
+    monkeypatch.setattr(berget,"infer",fake)
+    r=client.post("/api/chat",json={"message":"Hello"},headers={"x-internal-gateway-token":"test-not-a-real-secret"})
+    assert r.json()=={"mode":"berget","domain":"mobility","answer":"Mock provider answer"}
+
+def test_live_failure_sanitized(monkeypatch):
+    monkeypatch.setenv("AI_MODE","berget")
+    monkeypatch.setenv("INTERNAL_GATEWAY_TOKEN","test-not-a-real-secret")
+    monkeypatch.setattr(berget,"configured",lambda:True)
+    async def fail(*args): raise RuntimeError("private upstream error")
+    monkeypatch.setattr(berget,"infer",fail)
+    r=client.post("/api/chat",json={"message":"Hello"},headers={"x-internal-gateway-token":"test-not-a-real-secret"})
+    assert r.status_code==502 and "private" not in r.text

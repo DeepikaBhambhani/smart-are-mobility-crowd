@@ -1,0 +1,30 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      AUTH_DB_PATH: /app/runtime-data/auth.sqlite3
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      AUTH_ALLOW_REGISTRATION: ${AUTH_ALLOW_REGISTRATION:-true}
+      AI_MODE: ${AI_MODE:-demo}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8080}
+      BERGET_API_BASE_URL: ${BERGET_API_BASE_URL:-}
+      BERGET_API_KEY: ${BERGET_API_KEY:-}
+      BERGET_MODEL: ${BERGET_MODEL:-}
+      INTERNAL_GATEWAY_TOKEN: ${INTERNAL_GATEWAY_TOKEN:-}
+    volumes:
+      - auth-data:/app/runtime-data
+    ports:
+      - "127.0.0.1:8000:8000"
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  auth-data:
