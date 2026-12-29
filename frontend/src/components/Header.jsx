@@ -1,5 +1,11 @@
 import Mountains from './Mountains.jsx';
 
+// The lift list is folded, so a link to it has to open it as well.
+function openLifts() {
+  const list = document.getElementById('lifts');
+  if (list) list.open = true;
+}
+
 export default function Header({ t, lang, switchLang, accounts, user, signIn, signOut, eyebrow }) {
   return (
     <header className="hero">
@@ -12,8 +18,12 @@ export default function Header({ t, lang, switchLang, accounts, user, signIn, si
           </span>
         </div>
         <nav aria-label={t('On this page', 'På sidan')}>
-          <a href="#parking">{t('Parking and roads', 'Parkering och vägar')}</a>
-          <a href="#lifts">{t('Lifts', 'Liftar')}</a>
+          <a href="#parking">
+            {t('Parking and roads', 'Parkering och vägar')} <span aria-hidden="true">↓</span>
+          </a>
+          <a href="#lifts" onClick={openLifts}>
+            {t('Lifts', 'Liftar')} <span aria-hidden="true">↓</span>
+          </a>
         </nav>
         <div className="top-right">
           {user && (

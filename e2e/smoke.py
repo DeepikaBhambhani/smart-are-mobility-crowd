@@ -27,6 +27,8 @@ with sync_playwright() as p:
     page.get_by_role("heading", name="Parking and roads").wait_for()
     page.get_by_text("Park for free in Duved or Tegefjäll and ski there").wait_for()
     page.get_by_role("heading", name="Last bus back").wait_for()
+    page.get_by_role("link", name="Lifts").click()
+    page.get_by_text("SkiStar decides which lifts run").wait_for()
     page.get_by_label("Date").fill("2027-03-20")
     page.get_by_text("We only have bus times up to 13 March").wait_for()
     page.get_by_role("button", name="Byt till svenska").click()

@@ -11,7 +11,7 @@ export default function Lifts({ t, scenario, real, live, config }) {
   };
   const limits = config.wind_stop_ms;
   return (
-    <details className="panel lifts">
+    <details className="panel lifts" id="lifts">
       <summary>
         {real
           ? t(`Lifts today: ${open} of ${expected} open`, `Liftar i dag: ${open} av ${expected} öppna`)

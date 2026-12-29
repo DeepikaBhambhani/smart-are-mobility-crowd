@@ -159,16 +159,22 @@ nav {
   margin-left: auto;
 }
 nav a {
-  border: 0;
-  border-bottom: 3px solid transparent;
   color: #fff;
   padding: 8px 10px;
-  text-decoration: none;
   font-size: 17px;
+  font-weight: 700;
   white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
 }
 nav a:hover {
-  border-color: #ffffff80;
+  text-decoration-color: #fff;
+}
+nav span {
+  display: inline-block;
+  margin-left: 2px;
 }
 .top-right {
   display: flex;
