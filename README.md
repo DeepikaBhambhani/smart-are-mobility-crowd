@@ -20,7 +20,13 @@ Built at the [Smart Åre Hackathon](https://2hero.dev/hackathons/smart-are-hacka
 - **My business** gets a lunch plan for one restaurant: guests, staff and food. There are five examples to choose from.
 - **Municipality** sees all areas and all restaurants at once, with a short list of things to do.
 
-"What if" shows the same day with strong wind or a storm.
+"What if" shows the same day with strong wind or a storm. This is what the municipality sees when a storm may stop the big lifts:
+
+![The municipality view in a storm](docs/municipality.png)
+
+**The next 7 days.** How busy each day gets, the wind, and why a day stands out, such as New Year's Eve.
+
+**Lifts.** Today's status comes from SkiStar, and the page asks again every 10 minutes. For other days it shows which lifts the wind may stop, and what is stopped right now.
 
 **How we count.** The busy weeks this winter, the rules behind the numbers, and what is real and what is a guess.
 
@@ -70,7 +76,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. Signing in over plain HTTP needs `AUTH_COOKIE_SECURE=false` on the backend.
+Open http://localhost:5173.
 
 ## Check your changes
 
@@ -79,7 +85,7 @@ ruff check . && ruff format --check . && pytest
 cd frontend && npm run lint && npm test && npm run build
 ```
 
-`ruff format .` and `npm run format` fix the formatting. The scripts in `e2e` click through the running app. They need `pip install playwright` and `playwright install chromium`.
+`ruff format .` and `npm run format` fix the formatting. The scripts in `e2e` click through the running app, and `sign_in.py` needs `VITE_QUESTIONS=on`. They need `pip install playwright` and `playwright install chromium`.
 
 ## Project layout
 
@@ -102,13 +108,13 @@ e2e/               browser checks
 
 ## Berget AI
 
-The page has a question box that is switched off. Run the frontend with `VITE_QUESTIONS=on` to show it, together with sign in. It answers from the numbers on the page, and for signed in users it can use Berget AI instead. Set `AI_MODE=berget` and the other values in [.env.example](.env.example).
+The page has a question box that is switched off. Run the frontend with `VITE_QUESTIONS=on` to show it, together with sign in. Signing in over plain HTTP also needs `AUTH_COOKIE_SECURE=false` on the backend. The box answers from the numbers on the page, and for signed in users it can use Berget AI instead. Set `AI_MODE=berget` and the other values in [.env.example](.env.example).
 
 The backend only accepts these calls through a gateway that adds the header `X-Internal-Gateway-Token`. The included nginx removes that header, so you need your own gateway in front. We have only tested this with a fake reply.
 
 ## Before real use
 
-- Replace the made-up numbers with real counts, such as lift pass scans and restaurant sales.
+- Replace the made-up numbers with real counts, such as lift pass scans and restaurant sales. A restaurant could start by typing in its own.
 - Add HTTPS, password recovery and a privacy policy.
 
 ## Team
