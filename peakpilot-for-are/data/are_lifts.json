@@ -1,0 +1,599 @@
+{
+ "resort": "are",
+ "source": "skistar-public",
+ "captured_at": "2026-12-28T23:46:31+01:00",
+ "lifts": [
+  {
+   "lift_id": "l-232",
+   "code": "Å22",
+   "name": "VM8:an",
+   "area": "areby",
+   "lift_type": "chairlift",
+   "hours": [
+    [
+     "08:00",
+     "16:30"
+    ],
+    [
+     "18:00",
+     "20:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-233",
+   "code": "Å30",
+   "name": "Stjärnliften",
+   "area": "areby",
+   "lift_type": "chairlift",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-234",
+   "code": "Å31",
+   "name": "VM6:an",
+   "area": "areby",
+   "lift_type": "chairlift",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-235",
+   "code": "Å32",
+   "name": "Hummelliften",
+   "area": "areby",
+   "lift_type": "chairlift",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-343",
+   "code": "Å34",
+   "name": "Fjällgårdsexpressen",
+   "area": "areby",
+   "lift_type": "chairlift",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-365",
+   "code": "Å14",
+   "name": "Ullådalsliften 1",
+   "area": "areby",
+   "lift_type": "t_bar",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-366",
+   "code": "Å14",
+   "name": "Ullådalsliften 2",
+   "area": "areby",
+   "lift_type": "t_bar",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-370",
+   "code": "Å19",
+   "name": "Rödkulleliften 1",
+   "area": "areby",
+   "lift_type": "t_bar",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-371",
+   "code": "Å19",
+   "name": "Rödkulleliften 2",
+   "area": "areby",
+   "lift_type": "t_bar",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-372",
+   "code": "Å21",
+   "name": "Bräckeliften",
+   "area": "areby",
+   "lift_type": "t_bar",
+   "hours": [
+    [
+     "09:30",
+     "16:30"
+    ],
+    [
+     "18:00",
+     "20:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-223",
+   "code": "Å35",
+   "name": "Tottliften",
+   "area": "areby",
+   "lift_type": "t_bar",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-367",
+   "code": "Å16",
+   "name": "Rödhakeliften",
+   "area": "areby",
+   "lift_type": "button",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-368",
+   "code": "Å17",
+   "name": "Ripanliften 1",
+   "area": "areby",
+   "lift_type": "button",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-369",
+   "code": "Å17",
+   "name": "Ripanliften 2",
+   "area": "areby",
+   "lift_type": "button",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-236",
+   "code": "Å33",
+   "name": "Bergbanan",
+   "area": "areby",
+   "lift_type": "funicular",
+   "hours": [
+    [
+     "09:30",
+     "22:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-439",
+   "code": "ÅR1",
+   "name": "Rullband - Rödkullen",
+   "area": "areby",
+   "lift_type": "magic_carpet",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-342",
+   "code": "B37",
+   "name": "Sadelexpressen",
+   "area": "bjornen",
+   "lift_type": "chairlift",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-224",
+   "code": "B36",
+   "name": "Högåsliften",
+   "area": "bjornen",
+   "lift_type": "t_bar",
+   "hours": [
+    [
+     "08:00",
+     "18:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-315",
+   "code": "B38",
+   "name": "Hermelinenliften",
+   "area": "bjornen",
+   "lift_type": "t_bar",
+   "hours": [
+    [
+     "08:00",
+     "18:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-226",
+   "code": "B40",
+   "name": "Björnenliften",
+   "area": "bjornen",
+   "lift_type": "t_bar",
+   "hours": [
+    [
+     "08:00",
+     "18:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-230",
+   "code": "B44",
+   "name": "Järvenliften",
+   "area": "bjornen",
+   "lift_type": "t_bar",
+   "hours": [
+    [
+     "08:00",
+     "18:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-479",
+   "code": "B47",
+   "name": "Vikliften",
+   "area": "bjornen",
+   "lift_type": "t_bar",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-522",
+   "code": "B48",
+   "name": "Getvalsliften",
+   "area": "bjornen",
+   "lift_type": "t_bar",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-227",
+   "code": "B41",
+   "name": "Lokattliften",
+   "area": "bjornen",
+   "lift_type": "button",
+   "hours": [
+    [
+     "08:00",
+     "18:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-228",
+   "code": "B42",
+   "name": "Vargenliften",
+   "area": "bjornen",
+   "lift_type": "button",
+   "hours": [
+    [
+     "08:00",
+     "18:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-229",
+   "code": "B43",
+   "name": "Mårdenliften",
+   "area": "bjornen",
+   "lift_type": "button",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-231",
+   "code": "B45",
+   "name": "Nalleliften",
+   "area": "bjornen",
+   "lift_type": "button",
+   "hours": [
+    [
+     "08:00",
+     "18:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-292",
+   "code": "B46",
+   "name": "Copperhill liften",
+   "area": "bjornen",
+   "lift_type": "button",
+   "hours": [
+    [
+     "09:30",
+     "18:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-441",
+   "code": "BR1",
+   "name": "Vesslan Rullband - Björnen",
+   "area": "bjornen",
+   "lift_type": "magic_carpet",
+   "hours": [
+    [
+     "08:00",
+     "18:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-239",
+   "code": "D3",
+   "name": "Duveds Linbana",
+   "area": "duved",
+   "lift_type": "chairlift",
+   "hours": [
+    [
+     "08:00",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-244",
+   "code": "D9",
+   "name": "Tegeliften",
+   "area": "duved",
+   "lift_type": "chairlift",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-238",
+   "code": "D2",
+   "name": "Hamreliften",
+   "area": "duved",
+   "lift_type": "t_bar",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-240",
+   "code": "D5",
+   "name": "Leråliften",
+   "area": "duved",
+   "lift_type": "t_bar",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-241",
+   "code": "D6",
+   "name": "Englandsliften",
+   "area": "duved",
+   "lift_type": "t_bar",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-242",
+   "code": "D7",
+   "name": "Gunnilliften",
+   "area": "duved",
+   "lift_type": "t_bar",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-245",
+   "code": "D10",
+   "name": "Fjällvallsliften",
+   "area": "duved",
+   "lift_type": "t_bar",
+   "hours": []
+  },
+  {
+   "lift_id": "l-237",
+   "code": "D1",
+   "name": "Byliften",
+   "area": "duved",
+   "lift_type": "button",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-247",
+   "code": "D4",
+   "name": "Torpliften",
+   "area": "duved",
+   "lift_type": "button",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-243",
+   "code": "D8",
+   "name": "Mini Tege",
+   "area": "duved",
+   "lift_type": "button",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-438",
+   "code": "DR1",
+   "name": "DR1 Rullband - Duved",
+   "area": "duved",
+   "lift_type": "magic_carpet",
+   "hours": []
+  },
+  {
+   "lift_id": "l-440",
+   "code": "DR2",
+   "name": "DR2 Rullband - Tegefjäll",
+   "area": "duved",
+   "lift_type": "magic_carpet",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-252",
+   "code": "Å29",
+   "name": "Kabinbanan",
+   "area": "hogzon",
+   "lift_type": "cable_car",
+   "hours": []
+  },
+  {
+   "lift_id": "l-253",
+   "code": "H23",
+   "name": "Gondolen",
+   "area": "hogzon",
+   "lift_type": "gondola",
+   "hours": [
+    [
+     "09:30",
+     "15:00"
+    ]
+   ]
+  },
+  {
+   "lift_id": "l-250",
+   "code": "H24",
+   "name": "Stendalsliften",
+   "area": "hogzon",
+   "lift_type": "t_bar",
+   "hours": []
+  },
+  {
+   "lift_id": "l-248",
+   "code": "H25",
+   "name": "Nedre Tväråvalvsliften 2",
+   "area": "hogzon",
+   "lift_type": "t_bar",
+   "hours": []
+  },
+  {
+   "lift_id": "l-249",
+   "code": "H25",
+   "name": "Nedre Tväråvalvsliften 1",
+   "area": "hogzon",
+   "lift_type": "t_bar",
+   "hours": []
+  },
+  {
+   "lift_id": "l-251",
+   "code": "H27",
+   "name": "Övre Tväråvalvsliften",
+   "area": "hogzon",
+   "lift_type": "t_bar",
+   "hours": []
+  },
+  {
+   "lift_id": "l-530",
+   "code": "H28",
+   "name": "Tusenmetersliften",
+   "area": "hogzon",
+   "lift_type": "t_bar",
+   "hours": []
+  }
+ ]
+}
