@@ -47,15 +47,16 @@ class Venue:
     baseline_covers: int  # lunch covers on a normal in-season weekday
     max_covers: int
     catchment: tuple[str, ...]  # lift codes and/or area keys
+    zone: str | None = None  # visitor-flow zone the venue sits in, if one is modelled
 
 
 VENUES = (
     Venue("summit", "High-zone restaurant", "slope", "High zone, reached by Kabinbanan or Gondolen",
-          120, 220, ("Å29", "H23")),
+          120, 220, ("Å29", "H23"), "slopes"),
     Venue("midmountain", "Mid-mountain restaurant", "slope", "Slopes above Åre village (VM8, VM6, Hummelliften)",
-          200, 320, ("Å22", "Å31", "Å32")),
+          200, 320, ("Å22", "Å31", "Å32"), "slopes"),
     Venue("village", "Village restaurant", "village", "Åre village centre",
-          150, 210, ("areby", "hogzon")),
+          150, 210, ("areby", "hogzon"), "village"),
     Venue("bjornen", "Björnen family café", "slope", "Slope-side in Åre Björnen",
           140, 200, ("bjornen",)),
     Venue("duved", "Duved village café", "village", "Duved village",
@@ -208,6 +209,19 @@ def _forecast(venue: Venue, lifts: list[LiftStatus], factor: float, a: DemandAss
     }
 
 
+def totals(rows: list[dict]) -> dict:
+    """Sums over venue forecasts."""
+    deltas = [r["predicted_covers"] - r["normal_covers"] for r in rows]
+    return {
+        "normal_covers": sum(r["normal_covers"] for r in rows),
+        "predicted_covers": sum(r["predicted_covers"] for r in rows),
+        "covers_lost": -sum(d for d in deltas if d < 0),
+        "covers_gained": sum(d for d in deltas if d > 0),
+        "unserved_covers": sum(r["unserved_covers"] for r in rows),
+        "value_sek": sum(r["value_sek"] for r in rows),
+    }
+
+
 def predict(
     lifts: list[LiftStatus],
     day: date,
@@ -218,16 +232,4 @@ def predict(
     a = assumptions or DemandAssumptions()
     profile = day_profile(day, a)
     rows = [_forecast(v, lifts, profile["factor"], a) for v in venues]
-    deltas = [r["predicted_covers"] - r["normal_covers"] for r in rows]
-    return {
-        "day": profile,
-        "venues": rows,
-        "totals": {
-            "normal_covers": sum(r["normal_covers"] for r in rows),
-            "predicted_covers": sum(r["predicted_covers"] for r in rows),
-            "covers_lost": -sum(d for d in deltas if d < 0),
-            "covers_gained": sum(d for d in deltas if d > 0),
-            "unserved_covers": sum(r["unserved_covers"] for r in rows),
-            "value_sek": sum(r["value_sek"] for r in rows),
-        },
-    }
+    return {"day": profile, "venues": rows, "totals": totals(rows)}

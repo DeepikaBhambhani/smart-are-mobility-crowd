@@ -13,6 +13,9 @@ services:
       BERGET_API_KEY: ${BERGET_API_KEY:-}
       BERGET_MODEL: ${BERGET_MODEL:-}
       INTERNAL_GATEWAY_TOKEN: ${INTERNAL_GATEWAY_TOKEN:-}
+      SEED_DEMO_ACCOUNTS: ${SEED_DEMO_ACCOUNTS:-false}
+      DEMO_ACCOUNT_PASSWORD: ${DEMO_ACCOUNT_PASSWORD:-}
+      PEAKPILOT_SNAPSHOT_DIR: /app/runtime-data/snapshots
     volumes:
       - auth-data:/app/runtime-data
     ports:

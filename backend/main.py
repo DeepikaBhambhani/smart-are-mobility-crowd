@@ -1,5 +1,6 @@
 import json
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 from fastapi import FastAPI, HTTPException, Request, Depends
@@ -7,15 +8,21 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
-from . import berget, auth
+from . import berget, auth, peakpilot_api
 from .planner import Scenario, plan
 from .agents import Domain, route, demo
 import hmac
 
-app = FastAPI(title="Smart Åre Mobility & Crowd", version="1.0.0")
+@asynccontextmanager
+async def lifespan(app):
+    auth.seed_demo_accounts()
+    yield
+
+app = FastAPI(title="Smart Åre Mobility & Crowd", version="1.0.0", lifespan=lifespan)
 origins = [x.strip() for x in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:4173").split(",") if x.strip() and x.strip() != "*"]
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
 app.include_router(auth.router)
+app.include_router(peakpilot_api.router)
 
 @app.exception_handler(RequestValidationError)
 async def validation_error(request: Request, exc: RequestValidationError):

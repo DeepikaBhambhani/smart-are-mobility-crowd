@@ -22,6 +22,20 @@ Open http://localhost:8080, select **Create an account**, choose a unique login 
 
 Every number is synthetic. The labels refer to generic areas around Åre, not validated route or venue locations. The thresholds are illustrative planning parameters, **not operational crowd capacity, safety limits, emergency guidance or actual forecasts**. No real-time sensors, driver tracking, public transport APIs, bookings or alerts are integrated. The planning assistant is rule-based by default.
 
+## Roles and PeakPilot
+
+Every account has one of three roles. The server enforces them; the frontend does not use them yet.
+
+| Role | Gets | How an account gets it |
+|---|---|---|
+| visitor | Smart Mobility and Crowd Planning | Self-registration always gives this role |
+| business | PeakPilot for the venues linked to the account, and the zones those venues are in | Assigned on the server |
+| municipality | PeakPilot for every venue and zone, and fetching a new lift status | Assigned on the server |
+
+PeakPilot is the lift-status, lunch-demand and visitor-flow engine in `peakpilot/`, described in [docs/PEAKPILOT.md](docs/PEAKPILOT.md). It is available through the API below; the React frontend does not show it yet. The zone planner behind Smart Mobility and Crowd Planning now runs PeakPilot's calculation, so both give the same numbers when no lift is disrupted.
+
+To try the elevated roles, set `SEED_DEMO_ACCOUNTS=true` and a `DEMO_ACCOUNT_PASSWORD` of your own (at least 12 characters) in `.env`. At startup the backend then creates three fictional accounts with that password: `demo-municipality`, `demo-village-restaurant` (one venue) and `demo-mountain-group` (two venues). Accounts that already exist are not changed. There is no subscription or payment flow: linking an account to venues is done on the server with `backend.auth.set_role`.
+
 ## Direct local development (without Docker)
 
 Node.js 22+ and Python 3.12+.
@@ -70,8 +84,13 @@ No real capacity assessment, predictive AI, safety analysis or optimization is c
 | GET | /api/demo-data | Authenticated synthetic inputs |
 | POST | /api/mobility-crowd/plan | Authenticated scenario calculation |
 | POST | /api/chat | Authenticated module assistant |
+| GET | /api/peakpilot/config | Business or municipality: season, assumptions and the venues the account may see |
+| POST | /api/peakpilot/scenario | Business or municipality: lift status, lunch forecast and zone flow for a date, summit gust and closed lifts |
+| POST | /api/peakpilot/live | Business or municipality: latest Skistar lift status; only the municipality may fetch a new one |
 
 Planner accepts `zone`: station/village/slopes; `day`: weekday/weekend/holiday; `weather`: normal/snow/mild; integer `event`: 0–100; integer `extra`: 0–10; `priority`: time/cost/carbon. Chat accepts domain mobility or crowd only, and language en or sv. API docs are available on localhost at http://localhost:8000/docs.
+
+The PeakPilot scenario accepts `date` (YYYY-MM-DD within the winter season), `gust` (0–50 m/s), `closed` (lift ids), `weather`, `event`, `extra`, `priority` as above, and optional `assumptions`. A business account receives only its own venues, totals for those venues, and the zones they are in; lift status by area is returned to both roles. `/api/auth/me`, login and registration now also return `role` and `venues`.
 
 ## Login and account storage
 
@@ -104,7 +123,7 @@ The existing Actions workflow tests both builds and backend. GitHub Pages cannot
 ## Test
 
 ```bash
-python -m pytest -q
+python -m pytest -q          # backend and PeakPilot tests, from the repository root
 cd frontend
 npm test
 npm run build

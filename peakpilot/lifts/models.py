@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from enum import Enum
@@ -9,7 +10,9 @@ from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 CATALOG_PATH = DATA_DIR / "are_lifts.json"
-SNAPSHOT_DIR = DATA_DIR / "snapshots"
+BUNDLED_SNAPSHOT_DIR = DATA_DIR / "snapshots"
+# New snapshots are written here; set PEAKPILOT_SNAPSHOT_DIR when the repo folder is read-only.
+SNAPSHOT_DIR = Path(os.getenv("PEAKPILOT_SNAPSHOT_DIR") or BUNDLED_SNAPSHOT_DIR)
 
 AREAS = {
     "areby": "Åre By",
@@ -174,7 +177,10 @@ def store_snapshot(snapshot: Snapshot) -> Path:
 
 
 def latest_snapshot() -> Snapshot | None:
-    paths = sorted(SNAPSHOT_DIR.glob("skistar_*.json"))
+    paths = sorted(
+        {*SNAPSHOT_DIR.glob("skistar_*.json"), *BUNDLED_SNAPSHOT_DIR.glob("skistar_*.json")},
+        key=lambda p: p.name,
+    )
     return Snapshot.load(paths[-1]) if paths else None
 
 

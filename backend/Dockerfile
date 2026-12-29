@@ -3,6 +3,7 @@ WORKDIR /app
 COPY backend/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
 COPY backend /app/backend
+COPY peakpilot /app/peakpilot
 COPY data /app/data
 RUN useradd --create-home appuser && mkdir -p /app/runtime-data && chown appuser:appuser /app/runtime-data && chmod 700 /app/runtime-data
 USER appuser

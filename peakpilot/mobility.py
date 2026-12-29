@@ -2,7 +2,7 @@
 
 Ported from the "Smart Åre — Mobility & Crowd" prototype
 (github.com/DeepikaBhambhani/smart-are-mobility-crowd, commit b287255) and linked to lift status.
-The zone inputs in data/mobility_demo.json and the factors below are fictional planning values
+The zone inputs in data/demo.json and the factors below are fictional planning values
 from that prototype, not measured Åre data. The thresholds are not crowd-safety or capacity limits.
 """
 from __future__ import annotations
@@ -13,7 +13,7 @@ from functools import lru_cache
 from .demand import DemandAssumptions, lift_capacity
 from .lifts.models import AREAS, DATA_DIR, LiftStatus
 
-DATA_PATH = DATA_DIR / "mobility_demo.json"
+DATA_PATH = DATA_DIR / "demo.json"
 
 DAY_PCT = {"weekday": 80, "weekend": 100, "holiday": 130}
 WEATHER_PCT = {"normal": 100, "snow": 115, "mild": 90}
@@ -37,6 +37,11 @@ def load_data() -> dict:
 
 def _round_half_up(n: int, d: int = 1) -> int:
     return (2 * n + d) // (2 * d)
+
+
+def rank_routes(priority: str) -> list[dict]:
+    """The fictional journey options, best first for the given priority."""
+    return sorted(load_data()["routes"], key=lambda r: r[PRIORITY_KEYS[priority]])
 
 
 def plan_zone(zone: dict, day: str, weather: str, event: int, extra: int, lift_factor: float = 1.0) -> dict:
@@ -114,5 +119,5 @@ def plan(
         "extra": extra,
         "priority": priority,
         "zones": zones,
-        "routes": sorted(data["routes"], key=lambda r: r[PRIORITY_KEYS[priority]]),
+        "routes": rank_routes(priority),
     }

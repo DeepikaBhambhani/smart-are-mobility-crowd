@@ -17,6 +17,15 @@ COOKIE = "smart_are_session"
 WINDOW = 300
 MAX_ATTEMPTS = 15
 N, R, P = 2**15, 8, 3
+# "visitor" is what self-registration gives. "business" sees the venues linked to the account;
+# "municipality" sees everything. The elevated roles are only assigned on the server.
+ROLES = ("visitor", "business", "municipality")
+# Fictional accounts created by seed_demo_accounts(): username -> (role, venue ids).
+DEMO_ACCOUNTS = {
+    "demo-municipality": ("municipality", ()),
+    "demo-village-restaurant": ("business", ("village",)),
+    "demo-mountain-group": ("business", ("summit", "midmountain")),
+}
 
 def db_path():
     return Path(os.getenv("AUTH_DB_PATH", str(Path(__file__).resolve().parents[1] / "runtime-data/auth.sqlite3")))
@@ -31,7 +40,12 @@ def db():
         conn.executescript("""
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY, username TEXT UNIQUE NOT NULL,
-            password_hash TEXT NOT NULL, created_at INTEGER NOT NULL
+            password_hash TEXT NOT NULL, created_at INTEGER NOT NULL,
+            role TEXT NOT NULL DEFAULT 'visitor'
+        );
+        CREATE TABLE IF NOT EXISTS user_venues (
+            user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            venue_id TEXT NOT NULL, PRIMARY KEY (user_id, venue_id)
         );
         CREATE TABLE IF NOT EXISTS sessions (
             token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -43,6 +57,9 @@ def db():
         CREATE INDEX IF NOT EXISTS attempts_source_time ON attempts(source, occurred_at);
         CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);
         """)
+        # Databases created before roles existed lack the column.
+        if "role" not in {row[1] for row in conn.execute("PRAGMA table_info(users)")}:
+            conn.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'visitor'")
         if os.name == "posix": path.chmod(0o600)
         yield conn
         conn.commit()
@@ -104,18 +121,62 @@ class Credentials(BaseModel):
     def normalize(cls, value):
         return value.lower()
 
+def identity(c, user_id, username, role):
+    venues = [v[0] for v in c.execute("SELECT venue_id FROM user_venues WHERE user_id=? ORDER BY venue_id", (user_id,))]
+    return {"id": user_id, "username": username, "role": role, "venues": venues}
+
 def require_user(request: Request):
     token = request.cookies.get(COOKIE, "")
     if not token or len(token) > 128:
         raise HTTPException(401, "Please sign in")
     with db() as c:
-        row = c.execute("""SELECT users.id, users.username FROM sessions JOIN users ON sessions.user_id=users.id
+        row = c.execute("""SELECT users.id, users.username, users.role FROM sessions JOIN users ON sessions.user_id=users.id
             WHERE token_hash=? AND expires_at>?""", (token_hash(token), int(time.time()))).fetchone()
-    if not row:
-        raise HTTPException(401, "Please sign in")
-    return {"id": row[0], "username": row[1]}
+        if not row:
+            raise HTTPException(401, "Please sign in")
+        return identity(c, *row)
 
 User = Annotated[dict, Depends(require_user)]
+
+def require_role(*roles):
+    """Dependency: the signed-in user, refused with 403 unless their role is one of `roles`."""
+    def check(user: User):
+        if user["role"] not in roles:
+            raise HTTPException(403, "Your account does not have access to this")
+        return user
+    return check
+
+def set_role(username, role, venues=()):
+    """Give an existing account a role and replace its venue links. Server-side only."""
+    if role not in ROLES:
+        raise ValueError(f"role must be one of: {', '.join(ROLES)}")
+    with db() as c:
+        row = c.execute("SELECT id FROM users WHERE username=?", (username.lower(),)).fetchone()
+        if not row:
+            raise LookupError(f"No account named {username}")
+        c.execute("UPDATE users SET role=? WHERE id=?", (role, row[0]))
+        c.execute("DELETE FROM user_venues WHERE user_id=?", (row[0],))
+        c.executemany("INSERT INTO user_venues VALUES (?,?)", [(row[0], v) for v in dict.fromkeys(venues)])
+
+def seed_demo_accounts():
+    """Create the fictional business and municipality accounts when SEED_DEMO_ACCOUNTS=true.
+    Accounts that already exist are left exactly as they are. Returns the usernames created."""
+    if os.getenv("SEED_DEMO_ACCOUNTS", "false").lower() != "true":
+        return []
+    password = os.getenv("DEMO_ACCOUNT_PASSWORD", "")
+    if len(password) < 12:
+        raise RuntimeError("SEED_DEMO_ACCOUNTS needs DEMO_ACCOUNT_PASSWORD of at least 12 characters")
+    created = []
+    for username, (role, venues) in DEMO_ACCOUNTS.items():
+        try:
+            with db() as c:
+                c.execute("INSERT INTO users (username,password_hash,created_at) VALUES (?,?,?)",
+                          (username, password_hash(password), int(time.time())))
+        except sqlite3.IntegrityError:
+            continue
+        set_role(username, role, venues)
+        created.append(username)
+    return created
 
 def create_session(response, request, user_id):
     token = secrets.token_urlsafe(32)
@@ -146,20 +207,21 @@ def register(body: Credentials, request: Request, response: Response):
     except sqlite3.IntegrityError:
         raise HTTPException(409, "Unable to register this username") from None
     create_session(response, request, user_id)
-    return {"id": user_id, "username": body.username}
+    return {"id": user_id, "username": body.username, "role": "visitor", "venues": []}
 
 @router.post("/login")
 def login(body: Credentials, request: Request, response: Response):
     enforce_origin(request)
     throttle(request)
     with db() as c:
-        row = c.execute("SELECT id,username,password_hash FROM users WHERE username=?", (body.username,)).fetchone()
+        row = c.execute("SELECT id,username,password_hash,role FROM users WHERE username=?", (body.username,)).fetchone()
     # Perform the expensive hash for unknown accounts too.
     encoded = row[2] if row else f"scrypt${N}${R}${P}${'00'*16}${'00'*32}"
     if not verify_password(body.password.get_secret_value(), encoded) or not row:
         raise HTTPException(401,"Invalid username or password")
     create_session(response, request, row[0])
-    return {"id":row[0], "username":row[1]}
+    with db() as c:
+        return identity(c, row[0], row[1], row[3])
 
 @router.get("/me")
 def me(user: User, response: Response):
