@@ -1,20 +1,59 @@
-# How Smart Åre fits together
+# How it works
 
 ```mermaid
 flowchart LR
-  S[SkiStar public pages] --> L[Lift status]
-  L --> M[Model: lifts, visitors, lunch]
-  D[data/demo.json] --> M
-  W[SMHI wind forecast] --> P
-  M --> A[FastAPI /api/scenario]
-  A --> P[React pages]
-  P --> Q[Assistant]
-  Q -. signed in, optional .-> B[Berget AI]
+  S[SkiStar] --> L[lifts]
+  W[SMHI] --> L
+  L --> C[mobility: how busy, seats]
+  L --> D[demand: lunch and staff]
+  C --> N[scenario: one answer per day]
+  D --> N
+  N --> A[API] --> P[React pages]
+  P -. signed in, optional .-> B[Berget AI]
 ```
 
-- `backend/peakpilot/lifts` reads SkiStar and works out which lifts run in a given wind.
-- `backend/peakpilot/smhi.py` reads SMHI's forecast. The page uses its wind for the chosen date unless someone sets the wind by hand.
-- `backend/peakpilot/mobility.py` works out how busy each hour is and the shuttle seats needed.
-- `backend/peakpilot/demand.py` works out lunch guests, food and staff.
-- `backend/peakpilot/scenario.py` puts these together into one answer for a date.
-- `frontend/src` shows the answer. All text lives here, in English and Swedish.
+## Backend
+
+All in `backend/peakpilot`:
+
+| File | Job |
+|---|---|
+| `lifts/skistar.py` | Reads lift status from SkiStar's public pages |
+| `lifts/rules.py` | Season, opening hours and wind limits for each lift |
+| `lifts/synthetic.py` | Makes up a season of lift status, for trying out forecasts. The app does not use it |
+| `live.py` | Today's lift status, saved in case SkiStar is down |
+| `smhi.py` | Wind forecast by day |
+| `mobility.py` | How busy each hour is, and shuttle seats |
+| `demand.py` | Lunch guests, food and staff |
+| `scenario.py` | Puts it all together for one day or the next seven |
+
+`python -m backend.peakpilot.lifts --help` lists the lift tools.
+
+## Rules
+
+- **Visitors per hour** = area × hour × type of day × weather × event.
+- **Seats:** 45% of visitors need a shuttle seat. Each extra shuttle adds 45 seats.
+- **Wind:** the summit is counted as 1.8 times SMHI's gust. A lift may stop when the gust that reaches it passes the limit for its type.
+- **Stopped lifts:** the ski area loses visitors when lifts in Åre By and Högzon stop, and the village gains some of them. Lunch guests move the same way.
+- **Today** always follows SkiStar. The app never changes a lift's status.
+
+The numbers behind the rules are our estimates. They are marked in the code, and the lunch ones can be changed on the page.
+
+## API
+
+| Method | Path | Returns |
+|---|---|---|
+| GET | `/api/config` | Areas, season dates and the estimates |
+| GET | `/api/scenario` | All numbers for a date, wind and closed lifts |
+| GET | `/api/week` | How busy the next seven days look |
+| GET | `/api/forecast` | SMHI's wind by day, loaded at most once an hour |
+| GET | `/api/live` | SkiStar's lift status. `refresh=true` loads it again, at most every 10 minutes |
+| POST | `/api/chat` | An answer to a question, for signed in users |
+| POST | `/api/auth/register`, `/login`, `/logout` | Accounts |
+| GET | `/api/auth/me` | Who is signed in |
+
+Passwords are stored as salted scrypt hashes in SQLite.
+
+## Frontend
+
+`useScenario.js` loads the data and holds the choices. `App.jsx` puts the pages together from `components`. `advice.js`, `forecast.js`, `venues.js` and `assistant.js` turn numbers into sentences in English and Swedish, and have no React in them, so they are easy to test.

@@ -1,27 +1,30 @@
 # Smart Åre
 
-Smart Åre helps all of Åre see the peak coming. It is a crowd forecast for businesses, residents and visitors: how busy each hour gets, how many staff and lunches a restaurant needs, whether there are enough shuttle seats, and what changes when wind stops the lifts.
+A crowd forecast for Åre. It shows how busy the next days will be, which lifts the wind may stop, and how many staff and lunches a restaurant should plan for.
 
-It answers Åre kommun's challenge High-season planning, and adds a page for getting around in Åre.
+Built at the [Smart Åre Hackathon](https://2hero.dev/hackathons/smart-are-hackathon) for Åre kommun's challenge High-season planning: "How might we help all of Åre see the peak coming?"
 
-Made by Deepika Bhambhani, Vijay and Kshyatisekhar Panda at the Smart Åre Hackathon.
+![The High-season planning page](docs/screenshot.png)
 
-## Pages
+## What it does
 
-| Page | What it shows |
+**High-season planning.** Choose visitor, resident or business, and a day. You get the busiest hours and what to do about them. Businesses also get a lunch plan for five example restaurants. "What if" shows the same day with strong wind or a storm.
+
+**Getting around.** Compares the shuttle seats needed with the seats available, hour by hour, and lists ways to travel.
+
+The app is in English and Swedish, and nobody has to sign in.
+
+## Where the numbers come from
+
+| Number | Source |
 |---|---|
-| High-season planning | Pick visitor, resident or business and get the busiest hours and what to do. Businesses also see lunch guests, food and staff for five example restaurants |
-| Getting around | Seats needed and seats available each hour, how many extra shuttles would help, and ways to travel |
+| Lifts, opening hours, season dates, lift status today | SkiStar's public pages |
+| Wind and temperature, about ten days ahead | [SMHI's open data](https://www.smhi.se/data) |
+| Which lifts may stop on later days | Our estimate from SMHI's wind |
+| How busy it gets | Our estimate. 100% is the busiest hour of a normal weekend day |
+| Restaurants, shuttle seats, travel times and prices | Made up for the demo |
 
-Pick one of the next 7 days or any date in the season, and every page updates. SkiStar runs the lifts, so today's lift status always comes from them and nobody can change it in the app. For later days the app only says which lifts may stop, based on SMHI's wind. "What if" shows a strong wind or a storm as an example. The app is in English and Swedish.
-
-## What is real
-
-- **Real:** the 48 lifts, their opening hours and season dates, and the lift status, all from SkiStar's public pages. The wind forecast for the next ten days or so, from [SMHI's open data](https://www.smhi.se/data).
-- **Made up:** seats, travel times and prices, and the restaurants.
-- **Guessed:** how much windier the summit is than SMHI's forecast (we count with 1.8 times), how lifts react to wind and how guests move when lifts stop. You can change the lunch guesses on the page.
-
-How busy it gets is an estimate, not a count. 100% is the busiest hour of a normal weekend day, and holidays, weather, events and stopped lifts move it up or down. The base numbers behind it are made up, so replace them when real counts are available, such as lift pass scans.
+The estimates are simple rules, not a trained model. [How it works](docs/ARCHITECTURE.md) explains them.
 
 ## Run it
 
@@ -34,7 +37,7 @@ docker compose up --build
 
 Open http://localhost:8080.
 
-Without Docker you need Python 3.12 and Node.js 22:
+Without Docker, you need Python 3.12 and Node.js 22.13 or later. Start the backend:
 
 ```bash
 python -m venv .venv
@@ -43,7 +46,7 @@ pip install -r backend/requirements-dev.txt
 python -m uvicorn backend.main:app --port 8000
 ```
 
-In a second terminal:
+Then the frontend, in a second terminal:
 
 ```bash
 cd frontend
@@ -51,42 +54,47 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. To try sign in without HTTPS, set `AUTH_COOKIE_SECURE=false` before you start the backend.
+Open http://localhost:5173. Signing in over plain HTTP needs `AUTH_COOKIE_SECURE=false` on the backend.
 
-## Test
+## Check your changes
 
 ```bash
-python -m pytest -q
-cd frontend && npm test && npm run build
+ruff check . && ruff format --check . && pytest
+cd frontend && npm run lint && npm test && npm run build
 ```
 
-`docs/browser-smoke.py` and `docs/browser-auth-smoke.py` click through the running app with Playwright.
+`ruff format .` and `npm run format` fix the formatting. The scripts in `e2e` click through the running app. They need `pip install playwright` and `playwright install chromium`.
 
-## How the numbers work
+## Project layout
 
-- Visitors per hour = area baseline × hour × day × weather × event.
-- 45% of visitors need a shuttle seat. Each extra shuttle adds 45 seats.
-- On later days, a lift may stop when the gust that reaches it passes the limit for its type.
-- When lifts in Åre By and Högzon stop, the ski area loses visitors and the village gains some of them.
+```text
+backend/
+  main.py          API routes
+  auth.py          accounts and sessions
+  assistant.py     topic and tips for the chat
+  berget.py        calls Berget AI
+  peakpilot/       the forecast: lifts, crowds, lunch and wind
+  tests/
+frontend/src/
+  App.jsx          pages
+  useScenario.js   loads the data
+  components/
+data/              lift catalogue, demo numbers, saved lift status
+docs/              how it works
+e2e/               browser checks
+```
 
-The code is in `backend/peakpilot`. Lift tools: `python -m backend.peakpilot.lifts --help`.
+## Berget AI
 
-## API
+"Ask a question" answers from the numbers on the page. For signed in users it can use Berget AI instead. Set `AI_MODE=berget` and the other values in [.env.example](.env.example).
 
-| Method | Path | What it does |
-|---|---|---|
-| GET | /api/config | Areas, season dates and the guesses |
-| GET | /api/scenario | All numbers for a date, wind and closed lifts |
-| GET | /api/week | How busy the next seven days look and which lifts may stop |
-| GET | /api/forecast | SMHI's wind forecast by day, loaded at most once an hour |
-| GET | /api/live | Latest SkiStar status. `refresh=true` loads a new one, at most every 10 minutes |
-| POST | /api/chat | Assistant for signed in users |
-| POST | /api/auth/register, login, logout | Accounts |
+The backend only accepts these calls through a gateway that adds the header `X-Internal-Gateway-Token`. The included nginx removes that header, so you need your own gateway in front. We have only tested this with a fake reply.
 
-## Accounts and Berget AI
+## Before real use
 
-Nobody has to sign in. Accounts exist for the Berget AI assistant, which is off by default. Without it, the assistant answers from the numbers on the page.
+- Replace the made-up numbers with real counts, such as lift pass scans and restaurant sales.
+- Add HTTPS, password recovery and a privacy policy.
 
-To turn Berget on, set `AI_MODE=berget`, `BERGET_API_BASE_URL`, `BERGET_MODEL`, `BERGET_API_KEY` and `INTERNAL_GATEWAY_TOKEN` on the backend. The backend only accepts chat calls with the header `X-Internal-Gateway-Token`, and the included nginx removes that header, so a gateway in front has to add it. This has only been tested with a fake Berget reply.
+## Team
 
-Passwords are stored as salted scrypt hashes in SQLite. Before real use, the app needs HTTPS, password recovery and a privacy policy.
+Deepika Bhambhani, Vijay and Kshyatisekhar Panda.
