@@ -90,57 +90,64 @@ export default function App() {
   const zoneName = config?.zones.find(z => z.id === zoneId)[lang];
   const date = scenario && new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${scenario.date}T12:00`));
   const pages = {
-    crowd: ['◉', t('High-season planning', 'Planera högsäsongen'), t('See how busy it will be before you staff, shop or travel.', 'Se hur mycket folk det blir innan du bemannar, handlar eller reser.')],
-    mobility: ['↔', t('Getting around', 'Ta sig runt'), t('See if there are enough shuttle seats, hour by hour.', 'Se om platserna på bussarna räcker, timme för timme.')],
+    crowd: [t('High-season planning', 'Planera högsäsongen'), t('See how busy it will be before you staff, shop or travel.', 'Se hur mycket folk det blir innan du bemannar, handlar eller reser.')],
+    mobility: [t('Getting around', 'Ta sig runt'), t('See if there are enough shuttle seats, hour by hour.', 'Se om platserna på bussarna räcker, timme för timme.')],
   };
   const shared = { t, fmt, lang, page, inputs, change, scenario, zone };
 
   return (
     <>
-      <header><div className="shell top">
-        <div className="brand"><span className="logo">Å</span><span>Smart Åre<small>{t('See the peak coming', 'Se när det blir mycket folk')}</small></span></div>
-        <div className="top-right">
-          {user && <span className="account-name" title={user.username}>{user.username}</span>}
-          {user
-            ? <button className="lang" onClick={signOut}>{t('Sign out', 'Logga ut')}</button>
-            : <button className="lang" onClick={() => setSigningIn(true)}>{t('Sign in', 'Logga in')}</button>}
-          <span className="demo-tag"><i />Demo</span>
-          <button className="lang" onClick={switchLang} aria-label={t('Byt till svenska', 'Switch to English')}>{lang === 'en' ? 'SV' : 'EN'}</button>
-        </div>
-      </div></header>
-      <div className="shell layout">
-        <aside>
+      <header className="hero">
+        <div className="hero-art" aria-hidden="true"><div className="peak p1" /><div className="peak p2" /><div className="peak p3" /><div className="lake" /></div>
+        <div className="shell top">
+          <div className="brand"><span className="logo">Å</span><span>Smart Åre<small>{t('See the peak coming', 'Se när det blir mycket folk')}</small></span></div>
           <nav aria-label={t('Pages', 'Sidor')}>
-            {Object.entries(pages).map(([id, [icon, label]]) => (
-              <button key={id} className={page === id ? 'active' : ''} aria-current={page === id ? 'page' : undefined} onClick={() => setPage(id)}><span aria-hidden="true">{icon}</span>{label}</button>
+            {Object.entries(pages).map(([id, [label]]) => (
+              <button key={id} className={page === id ? 'active' : ''} aria-current={page === id ? 'page' : undefined} onClick={() => setPage(id)}>{label}</button>
             ))}
           </nav>
-          <div className="side-note">{t('Made at the Smart Åre Hackathon.', 'Gjord på Smart Åre Hackathon.')}</div>
-        </aside>
-        <main>
-          <div className="module-heading">
-            {scenario && <p className="eyebrow">{`${zoneName} · ${date}`}</p>}
-            <h1>{pages[page][1]}</h1>
-            <p className="intro">{pages[page][2]}</p>
-            <p className="muted source">{t('The lifts are real, from SkiStar. How busy it gets is our estimate, not a count of people. Restaurant and travel numbers are made up for this demo.', 'Liftarna är verkliga och kommer från SkiStar. Hur mycket folk det blir är vår uppskattning, inte en räkning. Siffrorna för restauranger och resor är påhittade för demon.')}</p>
+          <div className="top-right">
+            {user && <span className="account-name" title={user.username}>{user.username}</span>}
+            {user
+              ? <button className="lang" onClick={signOut}>{t('Sign out', 'Logga ut')}</button>
+              : <button className="lang" onClick={() => setSigningIn(true)}>{t('Sign in', 'Logga in')}</button>}
+            <button className="lang" onClick={switchLang} aria-label={t('Byt till svenska', 'Switch to English')}>{lang === 'en' ? 'SV' : 'EN'}</button>
+            <span className="demo-tag">Demo</span>
           </div>
+        </div>
+        <div className="shell module-heading">
+          {scenario && <p className="eyebrow">{`${zoneName} · ${date}`}</p>}
+          <h1>{pages[page][0]}</h1>
+          <p className="intro">{pages[page][1]}</p>
+          <p className="source">{t('The lifts are real, from SkiStar. How busy it gets is our estimate, not a count of people. Restaurant and travel numbers are made up for this demo.', 'Liftarna är verkliga och kommer från SkiStar. Hur mycket folk det blir är vår uppskattning, inte en räkning. Siffrorna för restauranger och resor är påhittade för demon.')}</p>
+        </div>
+      </header>
+      <main>
+        <div className="band"><div className="shell">
+          {scenario && (
+            <div className="band-grid">
+              <Answer {...shared} role={role} setRole={setRole} onTravel={() => { setPage('mobility'); window.scrollTo(0, 0); }} />
+              <Settings {...shared} config={config} zoneId={zoneId} setZoneId={setZoneId} reset={reset} live={live} loadLive={loadLive} />
+            </div>
+          )}
           {notice && <div className="notice" role="status">{notice}</div>}
           {failed && <div className="notice" role="alert">{t('Cannot reach the server. The numbers may be out of date.', 'Servern svarar inte. Siffrorna kan vara gamla.')}</div>}
-          {scenario && (
-            <>
-              <Answer {...shared} role={role} setRole={setRole} onTravel={() => setPage('mobility')} />
-              <Settings {...shared} config={config} zoneId={zoneId} setZoneId={setZoneId} reset={reset} live={live} loadLive={loadLive} />
-              {staffing && <Lunch {...shared} />}
-              <HourlyFlow {...shared} showStats={mobility} />
-              {mobility && <Journeys {...shared} />}
-              {staffing && <Guesses {...shared} config={config} />}
-              <Lifts {...shared} config={config} />
-              <Assistant key={page + lang} {...shared} zoneName={zoneName} signedIn={!!user} onExpired={() => setUser(null)} />
-            </>
-          )}
-          <footer>Smart Åre</footer>
-        </main>
-      </div>
+        </div></div>
+        {scenario && (
+          <div className="shell body">
+            {staffing && <Lunch {...shared} />}
+            <HourlyFlow {...shared} showStats={mobility} />
+            {mobility && <Journeys {...shared} />}
+            {staffing && <Guesses {...shared} config={config} />}
+            <Lifts {...shared} config={config} />
+            <Assistant key={page + lang} {...shared} zoneName={zoneName} signedIn={!!user} onExpired={() => setUser(null)} />
+          </div>
+        )}
+      </main>
+      <footer><div className="shell">
+        <strong>Smart Åre</strong>
+        <p>{t('A prototype from the Smart Åre Hackathon. This is not an official Åre kommun website.', 'En prototyp från Smart Åre Hackathon. Det här är inte Åre kommuns officiella webbplats.')}</p>
+      </div></footer>
     </>
   );
 }
