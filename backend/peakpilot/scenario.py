@@ -75,7 +75,9 @@ def build_scenario(
         }
         for key, name in AREAS.items()
     ]
-    forecast = demand.predict(snapshot.lifts, day, assumptions)
+    # The same weather and event effect as the hourly visitor numbers.
+    visitors = mobility.WEATHER_PCT[weather] * (100 + event) / 10_000
+    forecast = demand.predict(snapshot.lifts, day, assumptions, visitors=visitors)
     return {
         "date": day.isoformat(),
         "gust_ms": gust_ms,

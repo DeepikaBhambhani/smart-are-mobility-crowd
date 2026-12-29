@@ -1,6 +1,8 @@
 # Smart Åre
 
-When the wind stops the lifts, everyone in Åre should know what to do. Smart Åre shows how busy it gets, whether there are enough shuttle seats, and how many lunch guests each restaurant can expect.
+Smart Åre helps all of Åre see the peak coming. It is a crowd forecast for businesses, residents and visitors: how busy each hour gets, how many staff and lunches a restaurant needs, whether there are enough shuttle seats, and what changes when wind stops the lifts.
+
+It answers Åre kommun's challenge High-season planning, and adds a page for getting around in Åre.
 
 Made by Deepika Bhambhani, Vijay and Kshyatisekhar Panda at the Smart Åre Hackathon.
 
@@ -8,9 +10,8 @@ Made by Deepika Bhambhani, Vijay and Kshyatisekhar Panda at the Smart Åre Hacka
 
 | Page | What it shows |
 |---|---|
-| Smart Mobility | Seats needed and seats available each hour, how many extra shuttles would help, and ways to travel |
-| Crowd Planning | Visitors each hour compared with the limit for the area |
-| Lunch Planning | Guests, food and staff for five example restaurants |
+| Getting around | Seats needed and seats available each hour, how many extra shuttles would help, and ways to travel |
+| High-season planning | Visitors each hour compared with the limit for the area, then lunch guests, food and staff for five example restaurants |
 
 Pick a date, a wind speed or a lift to stop, and every page updates. The button "Use today's lifts from SkiStar" loads the current lift status. The app is in English and Swedish.
 

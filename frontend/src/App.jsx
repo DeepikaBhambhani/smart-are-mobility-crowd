@@ -84,22 +84,20 @@ export default function App() {
       onSignedIn={u => { setUser(u); setNotice(''); setSigningIn(false); }} />;
   }
 
-  const lunch = page === 'lunch';
   const mobility = page === 'mobility';
   const zone = scenario?.mobility.zones.find(z => z.zone === zoneId);
   const zoneName = config?.zones.find(z => z.id === zoneId)[lang];
   const date = scenario && new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(`${scenario.date}T12:00`));
   const pages = {
-    mobility: ['↔', t('Smart Mobility', 'Smart mobilitet'), t('See if there are enough shuttle seats, hour by hour.', 'Se om platserna på bussarna räcker, timme för timme.')],
-    crowd: ['◉', t('Crowd Planning', 'Besöksplanering'), t('See how busy each hour gets.', 'Se hur mycket folk det blir varje timme.')],
-    lunch: ['◐', t('Lunch Planning', 'Lunchplanering'), t('See how many lunch guests to expect when lifts stop.', 'Se hur många lunchgäster som kommer när liftar står still.')],
+    mobility: ['↔', t('Getting around', 'Ta sig runt'), t('See if there are enough shuttle seats, hour by hour.', 'Se om platserna på bussarna räcker, timme för timme.')],
+    crowd: ['◉', t('High-season planning', 'Planera högsäsongen'), t('See how busy it will be before you staff, shop or travel.', 'Se hur mycket folk det blir innan du bemannar, handlar eller reser.')],
   };
   const shared = { t, fmt, lang, page, inputs, change, scenario, zone };
 
   return (
     <>
       <header><div className="shell top">
-        <div className="brand"><span className="logo">Å</span><span>Smart Åre<small>{t('Travel, visitors and lunch', 'Resor, besökare och lunch')}</small></span></div>
+        <div className="brand"><span className="logo">Å</span><span>Smart Åre<small>{t('See the peak coming', 'Se när det blir mycket folk')}</small></span></div>
         <div className="top-right">
           {user && <span className="account-name" title={user.username}>{user.username}</span>}
           {user
@@ -120,7 +118,7 @@ export default function App() {
         </aside>
         <main>
           <div className="module-heading">
-            {scenario && <p className="eyebrow">{lunch ? date : `${zoneName} · ${date}`}</p>}
+            {scenario && <p className="eyebrow">{`${zoneName} · ${date}`}</p>}
             <h1>{pages[page][1]}</h1>
             <p className="intro">{pages[page][2]}</p>
           </div>
@@ -129,10 +127,10 @@ export default function App() {
           <div className="notice">{t('The lifts are real, from SkiStar. Visitor and restaurant numbers are made up for this demo.', 'Liftarna är verkliga och kommer från SkiStar. Siffrorna för besökare och restauranger är påhittade för demon.')}</div>
           {scenario && (
             <>
-              {!lunch && <Answer {...shared} role={role} setRole={setRole} />}
+              <Answer {...shared} role={role} setRole={setRole} />
               <Settings {...shared} config={config} zoneId={zoneId} setZoneId={setZoneId} reset={reset} live={live} loadLive={loadLive} />
-              {lunch ? <Lunch {...shared} config={config} /> : <HourlyFlow {...shared} />}
-              {mobility && <Journeys {...shared} />}
+              <HourlyFlow {...shared} />
+              {mobility ? <Journeys {...shared} /> : <Lunch {...shared} config={config} />}
               <Lifts {...shared} config={config} />
               <Assistant key={page + lang} {...shared} zoneName={zoneName} signedIn={!!user} onExpired={() => setUser(null)} />
             </>

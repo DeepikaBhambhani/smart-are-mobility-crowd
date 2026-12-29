@@ -101,20 +101,22 @@ def lift_capacity(lifts: list[LiftStatus], catchment: tuple[str, ...]) -> tuple[
     return expected, running, share
 
 
-def _forecast(venue: Venue, lifts: list[LiftStatus], factor: float, a: DemandAssumptions) -> dict:
+def _forecast(
+    venue: Venue, lifts: list[LiftStatus], factor: float, a: DemandAssumptions, visitors: float
+) -> dict:
     expected, running, share = lift_capacity(lifts, venue.catchment)
 
     base = venue.baseline_covers * factor
     if venue.kind == "slope":
-        demand = base * share if share is not None else 0.0
+        demand = base * share * visitors if share is not None else 0.0
         normal = min(round(base), venue.max_covers) if share is not None else 0
     else:
         share = 1.0 if share is None else share
-        demand = base * (1 + a.village_uplift * (1 - share))
+        demand = base * (1 + a.village_uplift * (1 - share)) * visitors
         normal = min(round(base), venue.max_covers)
     predicted = min(round(demand), venue.max_covers)
     unserved = max(round(demand) - venue.max_covers, 0)
-    change = predicted / normal - 1 if normal else 0.0
+    change = round(predicted / normal - 1, 4) if normal else 0.0  # an exact 10 % must count as 10 %
 
     if normal == 0:
         action = "seasonal"
@@ -163,11 +165,13 @@ def predict(
     day: date,
     assumptions: DemandAssumptions | None = None,
     venues: tuple[Venue, ...] = VENUES,
+    visitors: float = 1.0,
 ) -> dict:
-    """Lunch forecast and plan per venue for the given lift status."""
+    """Lunch forecast and plan per venue for the given lift status. `visitors` is the share of a
+    normal day's visitors that weather and events bring."""
     a = assumptions or DemandAssumptions()
     profile = day_profile(day, a)
-    rows = [_forecast(v, lifts, profile["factor"], a) for v in venues]
+    rows = [_forecast(v, lifts, profile["factor"], a, visitors) for v in venues]
     deltas = [r["predicted_covers"] - r["normal_covers"] for r in rows]
     return {
         "day": profile,

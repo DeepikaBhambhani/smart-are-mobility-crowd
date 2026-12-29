@@ -20,6 +20,10 @@ export default function Lunch({ t, fmt, lang, inputs, change, scenario, config }
   };
   return (
     <>
+      <div className="section-heading">
+        <h2>{t('Staff and stock for lunch', 'Personal och varor till lunch')}</h2>
+        <p className="muted">{t('The whole day for five example restaurants, whichever area you choose.', 'Hela dagen för fem exempelrestauranger, oavsett vilket område du väljer.')}</p>
+      </div>
       <Stats items={[
         [fmt(totals.predicted_covers), t(`Lunch guests, normally ${fmt(totals.normal_covers)}`, `Lunchgäster, normalt ${fmt(totals.normal_covers)}`)],
         [fmt(totals.unserved_covers), t('Guests without a table', 'Gäster utan bord')],

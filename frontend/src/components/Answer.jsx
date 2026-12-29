@@ -16,7 +16,7 @@ export default function Answer({ t, lang, inputs, scenario, zone, role, setRole 
   return (
     <section className="panel answer">
       <div className="panel-head">
-        <h3>{t('When to go', 'När passar det bäst?')}</h3>
+        <h3>{t('Crowd forecast', 'Besöksprognos')}</h3>
         <div className="role-row" role="group" aria-label={t('I am a', 'Jag är')}>
           {ROLES.map(r => <button key={r} className="lang" aria-pressed={role === r} onClick={() => setRole(r)}>{names[r]}</button>)}
         </div>

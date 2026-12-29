@@ -1,4 +1,4 @@
-// Turns one area from the server into the numbers the "When to go" advice needs.
+// Turns one area from the server into the numbers the crowd forecast needs.
 export function levelFor(visitors, capacity) {
   if (visitors >= capacity) return 'high';
   return visitors >= capacity * 0.75 ? 'medium' : 'low';

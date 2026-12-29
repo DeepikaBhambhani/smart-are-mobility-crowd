@@ -21,7 +21,6 @@ function liveText(live, t) {
 }
 
 export default function Settings({ t, lang, page, inputs, change, config, zoneId, setZoneId, reset, live, loadLive }) {
-  const lunch = page === 'lunch';
   return (
     <section className="panel">
       <div className="panel-head">
@@ -29,16 +28,16 @@ export default function Settings({ t, lang, page, inputs, change, config, zoneId
         <button className="lang" onClick={reset}>{t('Reset', 'Återställ')}</button>
       </div>
       <div className="scenario-grid">
-        {!lunch && <Select label={t('Area', 'Område')} value={zoneId} onChange={setZoneId} options={config.zones.map(z => [z.id, z[lang]])} />}
+        <Select label={t('Area', 'Område')} value={zoneId} onChange={setZoneId} options={config.zones.map(z => [z.id, z[lang]])} />
         <label className="field">{t('Date', 'Datum')}
           <input type="date" value={inputs.date} min={config.season.start} max={config.season.end} required
             onChange={e => { if (e.target.validity.valid) change('date', e.target.value); }} />
         </label>
-        {!lunch && <Select label={t('Weather', 'Väder')} value={inputs.weather} onChange={v => change('weather', v)} options={[
+        <Select label={t('Weather', 'Väder')} value={inputs.weather} onChange={v => change('weather', v)} options={[
           ['normal', t('Normal', 'Normalt')], ['snow', t('Snow', 'Snö')], ['mild', t('Mild', 'Milt')],
-        ]} />}
+        ]} />
         <Range label={t('Wind gusts at the summit', 'Byvind på toppen')} unit=" m/s" max={35} value={inputs.gust} onChange={v => change('gust', v)} />
-        {!lunch && <Range label={t('Extra visitors from an event', 'Fler besökare vid evenemang')} unit={t('%', ' %')} max={100} step={10} value={inputs.event} onChange={v => change('event', v)} />}
+        <Range label={t('Extra visitors from an event', 'Fler besökare vid evenemang')} unit={t('%', ' %')} max={100} step={10} value={inputs.event} onChange={v => change('event', v)} />
         {page === 'mobility' && <Range label={t('Extra shuttles per hour', 'Extra bussar per timme')} max={10} value={inputs.extra} onChange={v => change('extra', v)} />}
       </div>
       <div className="run-row">

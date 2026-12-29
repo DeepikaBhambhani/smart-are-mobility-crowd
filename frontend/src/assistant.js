@@ -9,7 +9,7 @@ const TOPICS = [
   ['lifts', /lift|wind|storm|vind|blås/i],
   ['busy', /busy|calm|quiet|crowd|peak|pack|when|time|lugn|folk|fullt|när|trängsel|kö/i],
 ];
-const PAGE_TOPIC = { mobility: 'seats', crowd: 'busy', lunch: 'lunch' };
+const PAGE_TOPIC = { mobility: 'seats', crowd: 'busy' };
 
 export function reply(question, { scenario, zone, zoneName, page, lang = 'en' }) {
   const s = (en, sv) => (lang === 'sv' ? sv : en);

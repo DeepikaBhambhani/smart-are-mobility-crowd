@@ -10,12 +10,12 @@ export default function HourlyFlow({ t, fmt, page, zone: result }) {
   }));
   const maximum = Math.max(1, ...series.flatMap(h => [h.value, h.limit]));
   const stats = mobility ? [
-    [fmt(result.peak.demand), t('Seats needed in the busiest hour', 'Platser som behövs som mest per timme')],
+    [fmt(result.peak.demand), t('Seats needed per hour at the peak', 'Platser som behövs per timme när det är som mest')],
     [fmt(result.seats), t('Seats per hour', 'Platser per timme')],
     [fmt(result.max_gap), t('People without a seat', 'Personer utan plats')],
   ] : [
-    [fmt(result.peak.visitors), t('Visitors in the busiest hour', 'Besökare som mest per timme')],
-    [peakHours(toForecast(result)).join(', '), t('Busiest time', 'Mest folk')],
+    [fmt(result.peak.visitors), t('Visitors per hour at the peak', 'Besökare per timme när det är som mest')],
+    [peakHours(toForecast(result)).join(', '), t('Busiest hours', 'Mest folk')],
     [result.crowd_hours, t('Hours over the limit', 'Timmar över gränsen')],
   ];
   return (

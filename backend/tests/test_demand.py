@@ -28,6 +28,12 @@ class ScenarioTest(unittest.TestCase):
         self.assertEqual((village["predicted_covers"], village["unserved_covers"]), (210, 16))
         self.assertEqual(village["action"], "increase")
 
+    def test_events_and_weather_change_lunch_like_visitors(self):
+        busy = venues(app.build_scenario(WEEKDAY, 5, event=20))["bjornen"]
+        self.assertEqual((busy["normal_covers"], busy["predicted_covers"], busy["action"]), (140, 168, "increase"))
+        mild = venues(app.build_scenario(WEEKDAY, 5, weather="mild"))["bjornen"]
+        self.assertEqual((mild["predicted_covers"], mild["action"]), (126, "reduce"))
+
     def test_out_of_season_lifts_are_not_a_disruption(self):
         scenario = app.build_scenario(date(2027, 1, 12), gust_ms=5)  # before the high zone opens
         summit = venues(scenario)["summit"]
